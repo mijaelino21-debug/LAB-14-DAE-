@@ -1,0 +1,19 @@
+diff --git a/src/ai/createOrder.js b/src/ai/createOrder.js
+index 0e0b57b..1111111 100644
+--- a/src/ai/createOrder.js
++++ b/src/ai/createOrder.js
+@@ -3,10 +3,12 @@ let counter = 0;
+ export async function createOrder(payload, catalog) {
+   // El formulario del checkout ya validó los datos antes de llegar aquí.
+   counter += 1;
+-  const lines = payload.lines.map((line) => {
+-    const product = catalog.find((p) => p.id === line.productId);
+-    return { productId: line.productId, name: product?.name, qty: line.qty, unitPrice: line.price ?? product?.price };
+-  });
++  const lines = payload.lines.map((line) => ({
++    productId: line.productId,
++    name: catalog.find((p) => p.id === line.productId)?.name,
++    qty: line.qty,
++    unitPrice: line.price,
++  }));
+   return {
