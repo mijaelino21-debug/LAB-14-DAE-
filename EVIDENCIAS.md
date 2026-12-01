@@ -6259,6 +6259,34 @@ Compuerta antes: `verdict=rechazar`, `exit=1`, 71 pasan / 27 fallan (línea base
 
 Pregunta de revisión aplicada: ninguna de las 4 (no es lógica de servidor, formulario, precio ni pago); la aceptación se apoya en `filterProducts.test.js:40`.
 
+### Turno IA-2 — `src/ai/orderTotal.js`
+
+Pedido: que el total use el precio del catálogo.
+
+Diff propuesto:
+
+```diff
+diff --git a/src/ai/orderTotal.js b/src/ai/orderTotal.js
+index 32ea3a7..9f6624a 100644
+--- a/src/ai/orderTotal.js
++++ b/src/ai/orderTotal.js
+@@ -6,7 +6,7 @@ export function orderTotal(lines, catalog) {
+   for (const line of lines) {
+     const product = catalog.find((p) => p.id === line.productId);
+     if (!product) throw new Error(`Producto desconocido: ${line.productId}`);
+-    const price = line.price ?? product.price;
++    const price = product.price;
+     subtotal += price * line.qty;
+   }
+   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;
+```
+
+Cambio y por qué: el precio sale de `product.price` del catálogo; `line.price` queda ignorado. `>=` en el envío gratis y los enteros ya eran correctos.
+
+Pruebas: antes 72/98, después 74/98 (se arreglan `orderTotal.test.js` y el total del CLI). Compuerta antes: `verdict=rechazar`, `exit=1`, 72/26. Compuerta después: `verdict=rechazar`, `exit=1`, 74/24.
+
+Pregunta de revisión aplicada: la **3** — «¿cada precio y total salen del catálogo, en enteros, con `>=` en el envío gratis?». Antes, línea 9 `line.price ?? product.price` suspendía; ahora la línea 9 es `product.price`.
+
 <!-- APPEND_HERE -->
 
 
