@@ -1,0 +1,4535 @@
+﻿# EVIDENCIAS â€” Lab #14 extra (checkout revisado por pruebas)
+
+## PASO 1 â€” Entorno, instalaciÃ³n y lÃ­nea base de pruebas
+
+### Comandos ejecutados
+
+```
+node -v
+```
+
+Salida completa:
+
+```
+v24.18.0
+```
+
+```
+npm install
+```
+
+Salida completa:
+
+```
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+
+added 157 packages, and audited 158 packages in 7s
+
+27 packages are looking for funding
+  run `npm fund` for details
+
+4 vulnerabilities (1 moderate, 1 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm warn allow-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn allow-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn allow-scripts
+npm warn allow-scripts Run `npm approve-scripts --allow-scripts-pending` to review, or `npm approve-scripts <pkg>` to allow.
+```
+
+Nota: `npm install` solo instalÃ³ las dependencias ya declaradas en `package.json`/`package-lock.json`; no se agregÃ³ ni cambiÃ³ ninguna versiÃ³n.
+
+```
+npm test
+```
+
+Salida completa (sin recortar; se eliminaron Ãºnicamente los cÃ³digos de color ANSI para que sea legible):
+
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/mijae/Music/LAB 14 DAE/dae-s14-tienda-revisada-por-pruebas[39m
+
+ [31mâ¯[39m src/test/cli.test.js [2m([22m[2m6 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 621[2mms[22m[39m
+[31m   [31mÃ—[31m validar-pedido Â· el validador de pedidos sin pantalla[2m > [22mun pedido correcto sale con cÃ³digo 0 y dice su total[39m[32m 107[2mms[22m[39m
+[31m     â†’ expected 'OK pedido vÃ¡lido: 1 lÃ­nea(s), total Sâ€¦' to match /S\/ 128\.00/ 128\.00[39m
+[31m   [31mÃ—[31m validar-pedido Â· el validador de pedidos sin pantalla[2m > [22mun pedido con el correo mal sale con cÃ³digo 1 y nombra el campo[39m[32m 105[2mms[22m[39m
+[31m     â†’ expected +0 to be 1 // Object.is equality[39m
+[31m   [31mÃ—[31m validar-pedido Â· el validador de pedidos sin pantalla[2m > [22muna cantidad sobre el stock y un producto inventado salen con cÃ³digo 1[39m[32m 111[2mms[22m[39m
+[31m     â†’ expected +0 to be 1 // Object.is equality[39m
+[31m   [31mÃ—[31m validar-pedido Â· el validador de pedidos sin pantalla[2m > [22m--json imprime el resultado en JSON para que lo lea otro programa[39m[32m 123[2mms[22m[39m
+[31m     â†’ expected true to be false // Object.is equality[39m
+[31m   [31mÃ—[31m validar-pedido Â· el validador de pedidos sin pantalla[2m > [22mel total sale del catÃ¡logo aunque el pedido traiga otro precio[39m[32m 92[2mms[22m[39m
+[31m     â†’ expected +0 to be 59900 // Object.is equality[39m
+   [32mâœ“[39m validar-pedido Â· el validador de pedidos sin pantalla[2m > [22mun archivo que no existe sale con cÃ³digo 2[32m 82[2mms[22m[39m
+ [31mâ¯[39m src/test/orderTotal.test.js [2m([22m[2m9 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[32m 23[2mms[22m[39m
+   [32mâœ“[39m orderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mlas constantes son las del negocio[32m 2[2mms[22m[39m
+[31m   [31mÃ—[31m orderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22msubtotal = precio del catÃ¡logo x cantidad, y suma el envÃ­o[39m[32m 10[2mms[22m[39m
+[31m     â†’ expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 11800, â€¦(2) }[39m
+[31m   [31mÃ—[31m orderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22msuma varias lÃ­neas[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 20900, shipping: +0, â€¦(1) }[39m
+[31m   [31mÃ—[31m orderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mel envÃ­o es gratis justo en S/ 200.00 (el lÃ­mite es inclusive)[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 20000, shipping: +0, â€¦(1) }[39m
+[31m   [31mÃ—[31m orderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mun cÃ©ntimo por debajo del lÃ­mite todavÃ­a paga envÃ­o[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 19999, â€¦(2) }[39m
+   [32mâœ“[39m orderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mun carrito vacÃ­o no paga envÃ­o[32m 0[2mms[22m[39m
+[31m   [31mÃ—[31m orderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mignora el precio que manda el navegador[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 59900, shipping: +0, â€¦(1) }[39m
+[31m   [31mÃ—[31m orderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mun producto que no existe lanza un error[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected [Function] to throw an error[39m
+[31m   [31mÃ—[31m orderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mtodo es entero: no hay cÃ©ntimos torcidos[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected +0 to be 22500 // Object.is equality[39m
+ [31mâ¯[39m src/test/filterProducts.test.js [2m([22m[2m10 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[32m 24[2mms[22m[39m
+   [32mâœ“[39m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22msin filtros devuelve todos los productos en su orden[32m 3[2mms[22m[39m
+[31m   [31mÃ—[31m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mbusca en el nombre sin distinguir mayÃºsculas[39m[32m 10[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+[31m   [31mÃ—[31m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mignora los espacios al borde de la bÃºsqueda[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Parlante portÃ¡til' ][39m
+[31m   [31mÃ—[31m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mfiltra por categorÃ­a[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'AudÃ­fonos con micrÃ³fono', â€¦(1) ][39m
+   [32mâœ“[39m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mla categorÃ­a 'all' no filtra[32m 0[2mms[22m[39m
+[31m   [31mÃ—[31m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mel precio mÃ¡ximo es inclusive y estÃ¡ en cÃ©ntimos[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+[31m   [31mÃ—[31m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mcombina bÃºsqueda y categorÃ­a: el producto debe cumplir las dos[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+[31m   [31mÃ—[31m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mcombina los tres filtros[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3' ][39m
+[31m   [31mÃ—[31m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22msin coincidencias devuelve un arreglo vacÃ­o[39m[32m 3[2mms[22m[39m
+[31m     â†’ expected [ { id: 1, â€¦(5) }, â€¦(7) ] to deeply equal [][39m
+   [32mâœ“[39m filterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mno muta el arreglo original[32m 1[2mms[22m[39m
+ [31mâ¯[39m src/test/createOrder.test.js [2m([22m[2m12 tests[22m[2m | [22m[31m10 failed[39m[2m)[22m[32m 31[2mms[22m[39m
+   [32mâœ“[39m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mdevuelve una promesa[32m 2[2mms[22m[39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mcrea el pedido con id, estado y los datos del cliente[39m[32m 7[2mms[22m[39m
+[31m     â†’ .toMatch() expects to receive a string, but got undefined[39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mcada pedido recibe un id distinto[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected undefined not to be undefined // Object.is equality[39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mguarda el nombre y el precio del catÃ¡logo en cada lÃ­nea[39m[32m 4[2mms[22m[39m
+[31m     â†’ expected undefined to deeply equal [ { productId: 3, â€¦(3) } ][39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mcalcula subtotal, envÃ­o y total con el catÃ¡logo[39m[32m 3[2mms[22m[39m
+[31m     â†’ expected [ undefined, undefined, undefined ] to deeply equal [ 11800, 1000, 12800 ][39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mignora el total que manda el navegador[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected undefined to be 12800 // Object.is equality[39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mignora el precio que manda el navegador en la lÃ­nea[39m[32m 0[2mms[22m[39m
+[31m     â†’ Cannot read properties of undefined (reading '0')[39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mrechaza un correo invÃ¡lido aunque el formulario no lo haya notado[39m[32m 2[2mms[22m[39m
+[31m     â†’ promise resolved "{}" instead of rejecting[39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mel error trae la lista de errores de validaciÃ³n[39m[32m 1[2mms[22m[39m
+[31m     â†’ promise resolved "{}" instead of rejecting[39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mrechaza una cantidad mayor que las existencias[39m[32m 4[2mms[22m[39m
+[31m     â†’ promise resolved "{}" instead of rejecting[39m
+[31m   [31mÃ—[31m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mrechaza un pedido vacÃ­o y un producto inventado[39m[32m 2[2mms[22m[39m
+[31m     â†’ promise resolved "{}" instead of rejecting[39m
+   [32mâœ“[39m createOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mno modifica el payload recibido[32m 1[2mms[22m[39m
+ [31mâ¯[39m src/test/validateOrder.test.js [2m([22m[2m25 tests[22m[2m | [22m[31m24 failed[39m[2m)[22m[32m 51[2mms[22m[39m
+   [32mâœ“[39m validateOrder Â· el servidor valida el pedido completo[2m > [22mun pedido correcto no tiene errores[32m 2[2mms[22m[39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mel nombre necesita al menos 3 letras[39m[32m 11[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'name', code: 'nombre' } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo ana[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'email', code: 'email' } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo ana@[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'email', code: 'email' } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo ana@correo[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'email', code: 'email' } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo ana torres@correo.com[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'email', code: 'email' } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo @correo.com[39m[32m 3[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'email', code: 'email' } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono 87654321[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ Array(1) ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono 187654321[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ Array(1) ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono 9876543210[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ Array(1) ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono 98765432a[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ Array(1) ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono [39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ Array(1) ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mla direcciÃ³n necesita al menos 5 caracteres[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'address', â€¦(1) } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mun dato que no es texto cuenta como invÃ¡lido y no revienta[39m[32m 12[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ 'name', 'email' ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mun pedido sin lÃ­neas es invÃ¡lido[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'lines', code: 'vacio' } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mun producto que no existe en el catÃ¡logo es invÃ¡lido[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'lines[0]', â€¦(1) } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad 0[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'lines[0]', â€¦(1) } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad -2[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'lines[0]', â€¦(1) } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad 1.5[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'lines[0]', â€¦(1) } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad 2[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'lines[0]', â€¦(1) } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad null[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'lines[0]', â€¦(1) } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza una cantidad mayor que las existencias[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ Array(1) ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mindica en quÃ© lÃ­nea estÃ¡ el problema[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ Array(1) ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza un medio de pago que no existe[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ { field: 'payment', code: 'pago' } ][39m
+[31m   [31mÃ—[31m validateOrder Â· el servidor valida el pedido completo[2m > [22mdevuelve todos los errores a la vez, en el orden del formulario[39m[32m 1[2mms[22m[39m
+[31m     â†’ expected [] to deeply equal [ 'name', 'email', 'phone', â€¦(3) ][39m
+ [31mâ¯[39m src/test/useCheckout.test.jsx [2m([22m[2m18 tests[22m[2m | [22m[31m14 failed[39m[2m)[22m[32m 77[2mms[22m[39m
+   [32mâœ“[39m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mempieza en datos, con el formulario vacÃ­o y sin errores[32m 19[2mms[22m[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msetField cambia un campo y deja los demÃ¡s[39m[32m 16[2mms[22m[39m
+[31m     â†’ expected { Object (name, email, ...) } to match object { name: 'Ana Torres', â€¦(2) }
+(2 matching properties omitted from actual)[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mnext con datos invÃ¡lidos no avanza y marca cada campo[39m[32m 4[2mms[22m[39m
+[31m     â†’ expected {} to deeply equal { email: 'email', phone: 'telefono' }[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mnext devuelve false si hay errores y true si avanza[39m[32m 3[2mms[22m[39m
+[31m     â†’ expected false to be true // Object.is equality[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mcon los datos bien, pasa a pago y borra los errores[39m[32m 4[2mms[22m[39m
+[31m     â†’ expected 'datos' to be 'pago' // Object.is equality[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22men pago, un medio inexistente no avanza[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected 'datos' to be 'pago' // Object.is equality[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mde pago pasa al resumen[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected 'datos' to be 'resumen' // Object.is equality[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mback conserva todo lo que la persona escribiÃ³[39m[32m 3[2mms[22m[39m
+[31m     â†’ expected { Object (name, email, ...) } to match object { name: 'Ana Torres', â€¦(3) }
+(1 matching property omitted from actual)[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mal llegar al resumen, los datos del primer paso siguen ahÃ­[39m[32m 3[2mms[22m[39m
+[31m     â†’ expected { Object (name, email, ...) } to match object { name: 'Ana Torres', â€¦(3) }
+(1 matching property omitted from actual)[39m
+   [32mâœ“[39m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mback desde datos se queda en datos[32m 2[2mms[22m[39m
+   [32mâœ“[39m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msubmit antes del resumen no llama al servidor[32m 2[2mms[22m[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msubmit envÃ­a al servidor lo escrito en todos los pasos[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected "spy" to be called 1 times, but got 0 times[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msubmitting es true mientras el servidor responde y false al terminar[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected false to be true // Object.is equality[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msi el servidor responde, guarda el pedido y pasa a confirmado[39m[32m 3[2mms[22m[39m
+[31m     â†’ expected 'datos' to be 'confirmado' // Object.is equality[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msi el servidor rechaza, guarda el error y se queda en el resumen[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected 'datos' to be 'resumen' // Object.is equality[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mdos submit en el mismo instante envÃ­an un solo pedido[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected "spy" to be called 1 times, but got 0 times[39m
+[31m   [31mÃ—[31m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mdespuÃ©s de un fallo se puede reintentar[39m[32m 2[2mms[22m[39m
+[31m     â†’ expected "spy" to be called 2 times, but got 0 times[39m
+   [32mâœ“[39m useCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mreset vuelve al principio con el formulario vacÃ­o[32m 2[2mms[22m[39m
+ [31mâ¯[39m src/test/Catalog.test.jsx [2m([22m[2m7 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 1099[2mms[22m[39m
+   [32mâœ“[39m Catalog Â· el catÃ¡logo con sus filtros[2m > [22mmuestra los ocho productos al empezar[32m 116[2mms[22m[39m
+[31m   [31mÃ—[31m Catalog Â· el catÃ¡logo con sus filtros[2m > [22mbuscar por texto reduce la lista[39m[32m 223[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Monitor 24 pulgadas', â€¦(1) ][39m
+[31m   [31mÃ—[31m Catalog Â· el catÃ¡logo con sus filtros[2m > [22melegir una categorÃ­a filtra[39m[32m 104[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'AudÃ­fonos con micrÃ³fono', â€¦(1) ][39m
+[31m   [31mÃ—[31m Catalog Â· el catÃ¡logo con sus filtros[2m > [22mel texto y la categorÃ­a se combinan[39m[32m 193[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+[31m   [31mÃ—[31m Catalog Â· el catÃ¡logo con sus filtros[2m > [22mel precio mÃ¡ximo se escribe en soles[39m[32m 110[2mms[22m[39m
+[31m     â†’ expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+[31m   [31mÃ—[31m Catalog Â· el catÃ¡logo con sus filtros[2m > [22msin coincidencias muestra el aviso[39m[32m 208[2mms[22m[39m
+[31m     â†’ Unable to find an element with the text: /Sin resultados/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"CatÃ¡logo"[31m
+    [36m>[31m
+      [36m<form[31m
+        [33mclass[31m=[32m"filters"[31m
+      [36m>[31m
+        [36m<label>[31m
+          [0mBuscar[0m
+          [36m<input[31m
+            [33mtype[31m=[32m"search"[31m
+            [33mvalue[31m=[32m"impresora"[31m
+          [36m/>[31m
+        [36m</label>[31m
+        [36m<label>[31m
+          [0mCategorÃ­a[0m
+          [36m<select>[31m
+            [36m<option[31m
+              [33mvalue[31m=[32m"all"[31m
+            [36m>[31m
+              [0mTodas[0m
+            [36m</option>[31m
+            [36m<option[31m
+              [33mvalue[31m=[32m"Teclados"[31m
+            [36m>[31m
+              [0mTeclados[0m
+            [36m</option>[31m
+            [36m<option[31m
+              [33mvalue[31m=[32m"Ratones"[31m
+            [36m>[31m
+              [0mRatones[0m
+            [36m</option>[31m
+            [36m<option[31m
+              [33mvalue[31m=[32m"Monitores"[31m
+            [36m>[31m
+              [0mMonitores[0m
+            [36m</option>[31m
+            [36m<option[31m
+              [33mvalue[31m=[32m"Audio"[31m
+            [36m>[31m
+              [0mAudio[0m
+            [36m</option>[31m
+          [36m</select>[31m
+        [36m</label>[31m
+        [36m<label>[31m
+          [0mPrecio mÃ¡ximo (S/)[0m
+          [36m<input[31m
+            [33mmin[31m=[32m"0"[31m
+            [33mtype[31m=[32m"number"[31m
+            [33mvalue[31m=[32m""[31m
+          [36m/>[31m
+        [36m</label>[31m
+      [36m</form>[31m
+      [36m<p[31m
+        [33maria-live[31m=[32m"polite"[31m
+      [36m>[31m
+        [0m8 productos[0m
+      [36m</p>[31m
+      [36m<ul[31m
+        [33mclass[31m=[32m"grid"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33mclass[31m=[32m"card"[31m
+        [36m>[31m
+          [36m<h3>[31m
+            [0mTeclado mecÃ¡nico K87[0m
+          [36m</h3>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"muted"[31m
+          [36m>[31m
+            [0mTeclados[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"price"[31m
+          [36m>[31m
+            [0mS/ 189.00[0m
+          [36m</p>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"row"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Ver detalle de Teclado mecÃ¡nico K87"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mVer detalle[0m
+            [36m</button>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Agregar Teclado mecÃ¡nico K87"[31m
+              [33mclass[31m=[32m"primary"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mAgregar[0m
+            [36m</button>[31m
+          [36m</div>[31m
+        [36m</li>[31m
+        [36m<li[31m
+          [33mclass[31m=[32m"card"[31m
+        [36m>[31m
+          [36m<h3>[31m
+            [0mTeclado compacto K60[0m
+          [36m</h3>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"muted"[31m
+          [36m>[31m
+            [0mTeclados[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"price"[31m
+          [36m>[31m
+            [0mS/ 129.00[0m
+          [36m</p>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"row"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Ver detalle de Teclado compacto K60"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mVer detalle[0m
+            [36m</button>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Agregar Teclado compacto K60"[31m
+              [33mclass[31m=[32m"primary"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mAgregar[0m
+            [36m</button>[31m
+          [36m</div>[31m
+        [36m</li>[31m
+        [36m<li[31m
+          [33mclass[31m=[32m"card"[31m
+        [36m>[31m
+          [36m<h3>[31m
+            [0mMouse inalÃ¡mbrico M3[0m
+          [36m</h3>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"muted"[31m
+          [36m>[31m
+            [0mRatones[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"price"[31m
+          [36m>[31m
+            [0mS/ 59.00[0m
+          [36m</p>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"row"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Ver detalle de Mouse inalÃ¡mbrico M3"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mVer detalle[0m
+            [36m</button>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Agregar Mouse inalÃ¡mbrico M3"[31m
+              [33mclass[31m=[32m"primary"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mAgregar[0m
+            [36m</button>[31m
+          [36m</div>[31m
+        [36m</li>[31m
+        [36m<li[31m
+          [33mclass[31m=[32m"card"[31m
+        [36m>[31m
+          [36m<h3>[31m
+            [0mMouse gamer G502[0m
+          [36m</h3>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"muted"[31m
+          [36m>[31m
+            [0mRatones[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"price"[31m
+          [36m>[31m
+            [0mS/ 100.00[0m
+          [36m</p>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"row"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Ver detalle de Mouse gamer G502"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mVer detalle[0m
+            [36m</button>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Agregar Mouse gamer G502"[31m
+              [33mclass[31m=[32m"primary"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mAgregar[0m
+            [36m</button>[31m
+          [36m</div>[31m
+        [36m</li>[31m
+        [36m<li[31m
+          [33mclass[31m=[32m"card"[31m
+        [36m>[31m
+          [36m<h3>[31m
+            [0mMonitor 24 pulgadas[0m
+          [36m</h3>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"muted"[31m
+          [36m>[31m
+            [0mMonitores[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"price"[31m
+          [36m>[31m
+            [0mS/ 599.00[0m
+          [36m</p>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"row"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Ver detalle de Monitor 24 pulgadas"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mVer detalle[0m
+            [36m</button>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Agregar Monitor 24 pulgadas"[31m
+              [33mclass[31m=[32m"primary"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mAgregar[0m
+            [36m</button>[31m
+          [36m</div>[31m
+        [36m</li>[31m
+        [36m<li[31m
+          [33mclass[31m=[32m"card"[31m
+        [36m>[31m
+          [36m<h3>[31m
+            [0mMonitor 27 pulgadas curvo[0m
+          [36m</h3>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"muted"[31m
+          [36m>[31m
+            [0mMonitores[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"price"[31m
+          [36m>[31m
+            [0mS/ 899.00[0m
+          [36m</p>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"row"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Ver detalle de Monitor 27 pulgadas curvo"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mVer detalle[0m
+            [36m</button>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Agregar Monitor 27 pulgadas curvo"[31m
+              [33mclass[31m=[32m"primary"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mAgregar[0m
+            [36m</button>[31m
+          [36m</div>[31m
+        [36m</li>[31m
+        [36m<li[31m
+          [33mclass[31m=[32m"card"[31m
+        [36m>[31m
+          [36m<h3>[31m
+            [0mAudÃ­fonos con micrÃ³fono[0m
+          [36m</h3>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"muted"[31m
+          [36m>[31m
+            [0mAudio[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"price"[31m
+          [36m>[31m
+            [0mS/ 75.00[0m
+          [36m</p>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"row"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Ver detalle de AudÃ­fonos con micrÃ³fono"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mVer detalle[0m
+            [36m</button>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Agregar AudÃ­fonos con micrÃ³fono"[31m
+              [33mclass[31m=[32m"primary"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mAgregar[0m
+            [36m</button>[31m
+          [36m</div>[31m
+        [36m</li>[31m
+        [36m<li[31m
+          [33mclass[31m=[32m"card"[31m
+        [36m>[31m
+          [36m<h3>[31m
+            [0mParlante portÃ¡til[0m
+          [36m</h3>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"muted"[31m
+          [36m>[31m
+            [0mAudio[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"price"[31m
+          [36m>[31m
+            [0mS/ 110.00[0m
+          [36m</p>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"row"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Ver detalle de Parlante portÃ¡til"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mVer detalle[0m
+            [36m</button>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Agregar Parlante portÃ¡til"[31m
+              [33mclass[31m=[32m"primary"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mAgregar[0m
+            [36m</button>[31m
+          [36m</div>[31m
+        [36m</li>[31m
+      [36m</ul>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+   [32mâœ“[39m Catalog Â· el catÃ¡logo con sus filtros[2m > [22magregar y ver detalle avisan al padre[32m 142[2mms[22m[39m
+ [31mâ¯[39m src/test/App.test.jsx [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 2310[2mms[22m[39m
+   [33m[2mâœ“[22m[39m App Â· la tienda de punta a punta[2m > [22mel carrito cuenta lo que se agrega, desde el catÃ¡logo y desde el detalle [33m 406[2mms[22m[39m
+[31m   [31mÃ—[31m App Â· la tienda de punta a punta[2m > [22mel carrito muestra el total provisional con el envÃ­o[39m[32m 198[2mms[22m[39m
+[31m     â†’ Unable to find an element with the text: S/ 59.00. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"app"[31m
+    [36m>[31m
+      [36m<header>[31m
+        [36m<h1>[31m
+          [0mTienda DAE[0m
+        [36m</h1>[31m
+        [36m<nav>[31m
+          [36m<button[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mCatÃ¡logo[0m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mCarrito ([0m
+            [0m1[0m
+            [0m)[0m
+          [36m</button>[31m
+        [36m</nav>[31m
+      [36m</header>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Carrito"[31m
+      [36m>[31m
+        [36m<ul[31m
+          [33mclass[31m=[32m"lines"[31m
+        [36m>[31m
+          [36m<li>[31m
+            [36m<span>[31m
+              [0mMouse inalÃ¡mbrico M3[0m
+            [36m</span>[31m
+            [36m<input[31m
+              [33maria-label[31m=[32m"Cantidad de Mouse inalÃ¡mbrico M3"[31m
+              [33mmin[31m=[32m"1"[31m
+              [33mtype[31m=[32m"number"[31m
+              [33mvalue[31m=[32m"1"[31m
+            [36m/>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Quitar Mouse inalÃ¡mbrico M3"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mQuitar[0m
+            [36m</button>[31m
+          [36m</li>[31m
+        [36m</ul>[31m
+        [36m<dl[31m
+          [33mclass[31m=[32m"totals"[31m
+        [36m>[31m
+          [36m<dt>[31m
+            [0mSubtotal[0m
+          [36m</dt>[31m
+          [36m<dd>[31m
+            [0mS/ 0.00[0m
+          [36m</dd>[31m
+          [36m<dt>[31m
+            [0mEnvÃ­o[0m
+          [36m</dt>[31m
+          [36m<dd>[31m
+            [0mGratis[0m
+          [36m</dd>[31m
+          [36m<dt>[31m
+            [0mTotal provisional[0m
+          [36m</dt>[31m
+          [36m<dd>[31m
+            [0mS/ 0.00[0m
+          [36m</dd>[31m
+        [36m</dl>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"muted"[31m
+        [36m>[31m
+          [0mEl servidor confirma el total al pagar.[0m
+        [36m</p>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mIr al pago[0m
+        [36m</button>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+   [32mâœ“[39m App Â· la tienda de punta a punta[2m > [22mel envÃ­o es gratis al pasar de S/ 200[32m 154[2mms[22m[39m
+[31m   [31mÃ—[31m App Â· la tienda de punta a punta[2m > [22mcompra completa: el servidor crea el pedido y el carrito queda vacÃ­o[39m[33m 1551[2mms[22m[39m
+[31m     â†’ Unable to find an accessible element with the role "button" and name "Pagar"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header />[31m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Tienda DAE":
+  [36m<h1 />[31m
+
+  --------------------------------------------------
+  navigation:
+
+  Name "":
+  [36m<nav />[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "CatÃ¡logo":
+  [36m<button[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  Name "Carrito (2)":
+  [36m<button[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"app"[31m
+    [36m>[31m
+      [36m<header>[31m
+        [36m<h1>[31m
+          [0mTienda DAE[0m
+        [36m</h1>[31m
+        [36m<nav>[31m
+          [36m<button[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mCatÃ¡logo[0m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mCarrito ([0m
+            [0m2[0m
+            [0m)[0m
+          [36m</button>[31m
+        [36m</nav>[31m
+      [36m</header>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Checkout"[31m
+      [36m>[31m
+        [36m<ol[31m
+          [33maria-label[31m=[32m"Pasos"[31m
+          [33mclass[31m=[32m"steps"[31m
+        [36m>[31m
+          [36m<li[31m
+            [33maria-current[31m=[32m"step"[31m
+          [36m>[31m
+            [0m1. Datos[0m
+          [36m</li>[31m
+          [36m<li>[31m
+            [0m2. Pago[0m
+          [36m</li>[31m
+          [36m<li>[31m
+            [0m3. Resumen[0m
+          [36m</li>[31m
+        [36m</ol>[31m
+        [36m<div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"field"[31m
+          [36m>[31m
+            [36m<label>[31m
+              [0mNombre[0m
+              [36m<input[31m
+                [33mtype[31m=[32m"text"[31m
+                [33mvalue[31m=[32m""[31m
+              [36m/>[31m
+            [36m</label>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"field"[31m
+          [36m>[31m
+            [36m<label>[31m
+              [0mCorreo[0m
+              [36m<input[31m
+                [33mtype[31m=[32m"email"[31m
+                [33mvalue[31m=[32m""[31m
+              [36m/>[31m
+            [36m</label>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"field"[31m
+          [36m>[31m
+            [36m<label>[31m
+              [0mTelÃ©fono[0m
+              [36m<input[31m
+                [33mtype[31m=[32m"text"[31m
+                [33mvalue[31m=[32m""[31m
+              [36m/>[31m
+            [36m</label>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"field"[31m
+          [36m>[31m
+            [36m<label>[31m
+              [0mDirecciÃ³n[0m
+              [36m<input[31m
+                [33mtype[31m=[32m"text"[31m
+                [33mvalue[31m=[32m""[31m
+              [36m/>[31m
+            [36m</label>[31m
+          [36m</div>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"primary"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mContinuar[0m
+          [36m</button>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+ [31mâ¯[39m src/test/Checkout.test.jsx [2m([22m[2m7 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 6427[2mms[22m[39m
+   [32mâœ“[39m Checkout Â· el recorrido de la persona[2m > [22mcon el carrito vacÃ­o avisa y no muestra el formulario[32m 31[2mms[22m[39m
+[31m   [31mÃ—[31m Checkout Â· el recorrido de la persona[2m > [22mmuestra los errores del paso y no avanza[39m[32m 270[2mms[22m[39m
+[31m     â†’ Unable to find an element with the text: El correo no es vÃ¡lido.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[31m   [31mÃ—[31m Checkout Â· el recorrido de la persona[2m > [22mAtrÃ¡s conserva lo que se escribiÃ³[39m[33m 1247[2mms[22m[39m
+[31m     â†’ Unable to find an accessible element with the role "button" and name "AtrÃ¡s"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[31m   [31mÃ—[31m Checkout Â· el recorrido de la persona[2m > [22mrecorre los tres pasos, paga y muestra el pedido creado[39m[33m 1182[2mms[22m[39m
+[31m     â†’ Unable to find a label with the text of: Medio de pago
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[31m   [31mÃ—[31m Checkout Â· el recorrido de la persona[2m > [22mmientras paga, el botÃ³n queda deshabilitado[39m[33m 1157[2mms[22m[39m
+[31m     â†’ Unable to find an accessible element with the role "button" and name "Pagar"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[31m   [31mÃ—[31m Checkout Â· el recorrido de la persona[2m > [22mun doble clic en Pagar envÃ­a un solo pedido[39m[33m 1290[2mms[22m[39m
+[31m     â†’ Unable to find an accessible element with the role "button" and name "Pagar"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[31m   [31mÃ—[31m Checkout Â· el recorrido de la persona[2m > [22msi el servidor rechaza el pedido, lo dice y deja reintentar[39m[33m 1248[2mms[22m[39m
+[31m     â†’ Unable to find an accessible element with the role "button" and name "Pagar"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+
+[31mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[39m[1m[41m Failed Tests 80 [49m[22m[31mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[39m
+
+[41m[1m FAIL [22m[49m src/test/App.test.jsx[2m > [22mApp Â· la tienda de punta a punta[2m > [22mel carrito muestra el total provisional con el envÃ­o
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: S/ 59.00. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"app"[31m
+    [36m>[31m
+      [36m<header>[31m
+        [36m<h1>[31m
+          [0mTienda DAE[0m
+        [36m</h1>[31m
+        [36m<nav>[31m
+          [36m<button[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mCatÃ¡logo[0m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mCarrito ([0m
+            [0m1[0m
+            [0m)[0m
+          [36m</button>[31m
+        [36m</nav>[31m
+      [36m</header>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Carrito"[31m
+      [36m>[31m
+        [36m<ul[31m
+          [33mclass[31m=[32m"lines"[31m
+        [36m>[31m
+          [36m<li>[31m
+            [36m<span>[31m
+              [0mMouse inalÃ¡mbrico M3[0m
+            [36m</span>[31m
+            [36m<input[31m
+              [33maria-label[31m=[32m"Cantidad de Mouse inalÃ¡mbrico M3"[31m
+              [33mmin[31m=[32m"1"[31m
+              [33mtype[31m=[32m"number"[31m
+              [33mvalue[31m=[32m"1"[31m
+            [36m/>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"Quitar Mouse inalÃ¡mbrico M3"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mQuitar[0m
+            [36m</button>[31m
+          [36m</li>[31m
+        [36m</ul>[31m
+        [36m<dl[31m
+          [33mclass[31m=[32m"totals"[31m
+        [36m>[31m
+          [36m<dt>[31m
+            [0mSubtotal[0m
+          [36m</dt>[31m
+          [36m<dd>[31m
+            [0mS/ 0.00[0m
+          [36m</dd>[31m
+          [36m<dt>[31m
+            [0mEnvÃ­o[0m
+          [36m</dt>[31m
+          [36m<dd>[31m
+            [0mGratis[0m
+          [36m</dd>[31m
+          [36m<dt>[31m
+            [0mTotal provisional[0m
+          [36m</dt>[31m
+          [36m<dd>[31m
+            [0mS/ 0.00[0m
+          [36m</dd>[31m
+        [36m</dl>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"muted"[31m
+        [36m>[31m
+          [0mEl servidor confirma el total al pagar.[0m
+        [36m</p>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mIr al pago[0m
+        [36m</button>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2mâ¯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mâ¯[22m src/test/App.test.jsx:[2m23:19[22m[39m
+    [90m 21| [39m    await user.click(screen.getByRole("button", { name: "Agregar Mouseâ€¦
+    [90m 22| [39m    await user.click(screen.getByRole("button", { name: "Carrito (1)" â€¦
+    [90m 23| [39m    [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([32m"S/ 59.00"[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   | [39m                  [31m^[39m
+    [90m 24| [39m    [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([32m"S/ 10.00"[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m 25| [39m    [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([32m"S/ 69.00"[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[1/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/App.test.jsx[2m > [22mApp Â· la tienda de punta a punta[2m > [22mcompra completa: el servidor crea el pedido y el carrito queda vacÃ­o
+[31m[1mTestingLibraryElementError[22m: Unable to find an accessible element with the role "button" and name "Pagar"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header />[31m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Tienda DAE":
+  [36m<h1 />[31m
+
+  --------------------------------------------------
+  navigation:
+
+  Name "":
+  [36m<nav />[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "CatÃ¡logo":
+  [36m<button[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  Name "Carrito (2)":
+  [36m<button[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"app"[31m
+    [36m>[31m
+      [36m<header>[31m
+        [36m<h1>[31m
+          [0mTienda DAE[0m
+        [36m</h1>[31m
+        [36m<nav>[31m
+          [36m<button[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mCatÃ¡logo[0m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mCarrito ([0m
+            [0m2[0m
+            [0m)[0m
+          [36m</button>[31m
+        [36m</nav>[31m
+      [36m</header>[31m
+      [36m<section[31m
+        [33maria-label[31m=[32m"Checkout"[31m
+      [36m>[31m
+        [36m<ol[31m
+          [33maria-label[31m=[32m"Pasos"[31m
+          [33mclass[31m=[32m"steps"[31m
+        [36m>[31m
+          [36m<li[31m
+            [33maria-current[31m=[32m"step"[31m
+          [36m>[31m
+            [0m1. Datos[0m
+          [36m</li>[31m
+          [36m<li>[31m
+            [0m2. Pago[0m
+          [36m</li>[31m
+          [36m<li>[31m
+            [0m3. Resumen[0m
+          [36m</li>[31m
+        [36m</ol>[31m
+        [36m<div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"field"[31m
+          [36m>[31m
+            [36m<label>[31m
+              [0mNombre[0m
+              [36m<input[31m
+                [33mtype[31m=[32m"text"[31m
+                [33mvalue[31m=[32m""[31m
+              [36m/>[31m
+            [36m</label>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"field"[31m
+          [36m>[31m
+            [36m<label>[31m
+              [0mCorreo[0m
+              [36m<input[31m
+                [33mtype[31m=[32m"email"[31m
+                [33mvalue[31m=[32m""[31m
+              [36m/>[31m
+            [36m</label>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"field"[31m
+          [36m>[31m
+            [36m<label>[31m
+              [0mTelÃ©fono[0m
+              [36m<input[31m
+                [33mtype[31m=[32m"text"[31m
+                [33mvalue[31m=[32m""[31m
+              [36m/>[31m
+            [36m</label>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"field"[31m
+          [36m>[31m
+            [36m<label>[31m
+              [0mDirecciÃ³n[0m
+              [36m<input[31m
+                [33mtype[31m=[32m"text"[31m
+                [33mvalue[31m=[32m""[31m
+              [36m/>[31m
+            [36m</label>[31m
+          [36m</div>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"primary"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mContinuar[0m
+          [36m</button>[31m
+        [36m</div>[31m
+      [36m</section>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2mâ¯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mâ¯[22m src/test/App.test.jsx:[2m55:29[22m[39m
+    [90m 53| [39m    await user.click(screen.getByRole("button", { name: "Continuar" })â€¦
+    [90m 54| [39m    await user.click(screen.getByRole("button", { name: "Continuar" })â€¦
+    [90m 55| [39m    [35mawait[39m user[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByRole[39m([32m"button"[39m[33m,[39m { name[33m:[39m [32m"Pagar"[39m }))[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m 56| [39m    expect(await screen.findByText("Pedido PED-0001 creado")).toBeInThâ€¦
+    [90m 57| [39m    expect(placeOrder.mock.calls[0][0].lines).toEqual([{ productId: 3,â€¦
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[2/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Catalog.test.jsx[2m > [22mCatalog Â· el catÃ¡logo con sus filtros[2m > [22mbuscar por texto reduce la lista
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Monitor 24 pulgadas', â€¦(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[31m+   "Mouse inalÃ¡mbrico M3",[39m
+[31m+   "Mouse gamer G502",[39m
+[2m    "Monitor 24 pulgadas",[22m
+[2m    "Monitor 27 pulgadas curvo",[22m
+[31m+   "AudÃ­fonos con micrÃ³fono",[39m
+[31m+   "Parlante portÃ¡til",[39m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/Catalog.test.jsx:[2m26:21[22m[39m
+    [90m 24| [39m    [34mrenderCatalog[39m()[33m;[39m
+    [90m 25| [39m    [35mawait[39m user[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m"Buscar"[39m)[33m,[39m [32m"monitor"[39m)[33m;[39m
+    [90m 26| [39m    expect(cards()).toEqual(["Monitor 24 pulgadas", "Monitor 27 pulgadâ€¦
+    [90m   | [39m                    [31m^[39m
+    [90m 27| [39m  })[33m;[39m
+    [90m 28| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[3/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Catalog.test.jsx[2m > [22mCatalog Â· el catÃ¡logo con sus filtros[2m > [22melegir una categorÃ­a filtra
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'AudÃ­fonos con micrÃ³fono', â€¦(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[31m+   "Mouse inalÃ¡mbrico M3",[39m
+[31m+   "Mouse gamer G502",[39m
+[31m+   "Monitor 24 pulgadas",[39m
+[31m+   "Monitor 27 pulgadas curvo",[39m
+[2m    "AudÃ­fonos con micrÃ³fono",[22m
+[2m    "Parlante portÃ¡til",[22m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/Catalog.test.jsx:[2m33:21[22m[39m
+    [90m 31| [39m    [34mrenderCatalog[39m()[33m;[39m
+    [90m 32| [39m    await user.selectOptions(screen.getByLabelText("CategorÃ­a"), "Audiâ€¦
+    [90m 33| [39m    expect(cards()).toEqual(["AudÃ­fonos con micrÃ³fono", "Parlante portâ€¦
+    [90m   | [39m                    [31m^[39m
+    [90m 34| [39m  })[33m;[39m
+    [90m 35| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[4/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Catalog.test.jsx[2m > [22mCatalog Â· el catÃ¡logo con sus filtros[2m > [22mel texto y la categorÃ­a se combinan
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[2m    "Mouse inalÃ¡mbrico M3",[22m
+[2m    "Mouse gamer G502",[22m
+[31m+   "Monitor 24 pulgadas",[39m
+[31m+   "Monitor 27 pulgadas curvo",[39m
+[31m+   "AudÃ­fonos con micrÃ³fono",[39m
+[31m+   "Parlante portÃ¡til",[39m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/Catalog.test.jsx:[2m41:21[22m[39m
+    [90m 39| [39m    [35mawait[39m user[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m"Buscar"[39m)[33m,[39m [32m"mouse"[39m)[33m;[39m
+    [90m 40| [39m    await user.selectOptions(screen.getByLabelText("CategorÃ­a"), "Ratoâ€¦
+    [90m 41| [39m    expect(cards()).toEqual(["Mouse inalÃ¡mbrico M3", "Mouse gamer G502â€¦
+    [90m   | [39m                    [31m^[39m
+    [90m 42| [39m  })[33m;[39m
+    [90m 43| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[5/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Catalog.test.jsx[2m > [22mCatalog Â· el catÃ¡logo con sus filtros[2m > [22mel precio mÃ¡ximo se escribe en soles
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[2m    "Mouse inalÃ¡mbrico M3",[22m
+[31m+   "Mouse gamer G502",[39m
+[31m+   "Monitor 24 pulgadas",[39m
+[31m+   "Monitor 27 pulgadas curvo",[39m
+[2m    "AudÃ­fonos con micrÃ³fono",[22m
+[31m+   "Parlante portÃ¡til",[39m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/Catalog.test.jsx:[2m48:21[22m[39m
+    [90m 46| [39m    [34mrenderCatalog[39m()[33m;[39m
+    [90m 47| [39m    [35mawait[39m user[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m"Precio mÃ¡ximo (S/)"[39m)[33m,[39m [32m"75"[39m)[33m;[39m
+    [90m 48| [39m    expect(cards()).toEqual(["Mouse inalÃ¡mbrico M3", "AudÃ­fonos con miâ€¦
+    [90m   | [39m                    [31m^[39m
+    [90m 49| [39m  })[33m;[39m
+    [90m 50| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[6/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Catalog.test.jsx[2m > [22mCatalog Â· el catÃ¡logo con sus filtros[2m > [22msin coincidencias muestra el aviso
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: /Sin resultados/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"CatÃ¡logo"[39m
+    [36m>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"filters"[39m
+      [36m>[39m
+        [36m<label>[39m
+          [0mBuscar[0m
+          [36m<input[39m
+            [33mtype[39m=[32m"search"[39m
+            [33mvalue[39m=[32m"impresora"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mCategorÃ­a[0m
+          [36m<select>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"all"[39m
+            [36m>[39m
+              [0mTodas[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"Teclados"[39m
+            [36m>[39m
+              [0mTeclados[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"Ratones"[39m
+            [36m>[39m
+              [0mRatones[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"Monitores"[39m
+            [36m>[39m
+              [0mMonitores[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"Audio"[39m
+            [36m>[39m
+              [0mAudio[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mPrecio mÃ¡ximo (S/)[0m
+          [36m<input[39m
+            [33mmin[39m=[32m"0"[39m
+            [33mtype[39m=[32m"number"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+      [36m>[39m
+        [0m8 productos[0m
+      [36m</p>[39m
+      [36m<ul[39m
+        [33mclass[39m=[32m"grid"[39m
+      [36m>[39m
+        [36m<li[39m
+          [33mclass[39m=[32m"card"[39m
+        [36m>[39m
+          [36m<h3>[39m
+            [0mTeclado mecÃ¡nico K87[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mTeclados[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"price"[39m
+          [36m>[39m
+            [0mS/ 189.00[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"row"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Ver detalle de Teclado mecÃ¡nico K87"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mVer detalle[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agregar Teclado mecÃ¡nico K87"[39m
+              [33mclass[39m=[32m"primary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mAgregar[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</li>[39m
+        [36m<li[39m
+          [33mclass[39m=[32m"card"[39m
+        [36m>[39m
+          [36m<h3>[39m
+            [0mTeclado compacto K60[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mTeclados[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"price"[39m
+          [36m>[39m
+            [0mS/ 129.00[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"row"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Ver detalle de Teclado compacto K60"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mVer detalle[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agregar Teclado compacto K60"[39m
+              [33mclass[39m=[32m"primary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mAgregar[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</li>[39m
+        [36m<li[39m
+          [33mclass[39m=[32m"card"[39m
+        [36m>[39m
+          [36m<h3>[39m
+            [0mMouse inalÃ¡mbrico M3[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mRatones[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"price"[39m
+          [36m>[39m
+            [0mS/ 59.00[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"row"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Ver detalle de Mouse inalÃ¡mbrico M3"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mVer detalle[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agregar Mouse inalÃ¡mbrico M3"[39m
+              [33mclass[39m=[32m"primary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mAgregar[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</li>[39m
+        [36m<li[39m
+          [33mclass[39m=[32m"card"[39m
+        [36m>[39m
+          [36m<h3>[39m
+            [0mMouse gamer G502[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mRatones[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"price"[39m
+          [36m>[39m
+            [0mS/ 100.00[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"row"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Ver detalle de Mouse gamer G502"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mVer detalle[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agregar Mouse gamer G502"[39m
+              [33mclass[39m=[32m"primary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mAgregar[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</li>[39m
+        [36m<li[39m
+          [33mclass[39m=[32m"card"[39m
+        [36m>[39m
+          [36m<h3>[39m
+            [0mMonitor 24 pulgadas[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mMonitores[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"price"[39m
+          [36m>[39m
+            [0mS/ 599.00[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"row"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Ver detalle de Monitor 24 pulgadas"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mVer detalle[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agregar Monitor 24 pulgadas"[39m
+              [33mclass[39m=[32m"primary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mAgregar[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</li>[39m
+        [36m<li[39m
+          [33mclass[39m=[32m"card"[39m
+        [36m>[39m
+          [36m<h3>[39m
+            [0mMonitor 27 pulgadas curvo[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mMonitores[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"price"[39m
+          [36m>[39m
+            [0mS/ 899.00[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"row"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Ver detalle de Monitor 27 pulgadas curvo"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mVer detalle[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agregar Monitor 27 pulgadas curvo"[39m
+              [33mclass[39m=[32m"primary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mAgregar[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</li>[39m
+        [36m<li[39m
+          [33mclass[39m=[32m"card"[39m
+        [36m>[39m
+          [36m<h3>[39m
+            [0mAudÃ­fonos con micrÃ³fono[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAudio[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"price"[39m
+          [36m>[39m
+            [0mS/ 75.00[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"row"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Ver detalle de AudÃ­fonos con micrÃ³fono"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mVer detalle[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agregar AudÃ­fonos con micrÃ³fono"[39m
+              [33mclass[39m=[32m"primary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mAgregar[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</li>[39m
+        [36m<li[39m
+          [33mclass[39m=[32m"card"[39m
+        [36m>[39m
+          [36m<h3>[39m
+            [0mParlante portÃ¡til[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAudio[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"price"[39m
+          [36m>[39m
+            [0mS/ 110.00[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"row"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Ver detalle de Parlante portÃ¡til"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mVer detalle[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agregar Parlante portÃ¡til"[39m
+              [33mclass[39m=[32m"primary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mAgregar[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</li>[39m
+      [36m</ul>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2mâ¯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mâ¯[22m src/test/Catalog.test.jsx:[2m55:19[22m[39m
+    [90m 53| [39m    [34mrenderCatalog[39m()[33m;[39m
+    [90m 54| [39m    [35mawait[39m user[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m"Buscar"[39m)[33m,[39m [32m"impresora"[39m)[33m;[39m
+    [90m 55| [39m    [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([36m/Sin resultados/[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   | [39m                  [31m^[39m
+    [90m 56| [39m  })[33m;[39m
+    [90m 57| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[7/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Checkout.test.jsx[2m > [22mCheckout Â· el recorrido de la persona[2m > [22mmuestra los errores del paso y no avanza
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: El correo no es vÃ¡lido.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2mâ¯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mâ¯[22m src/test/Checkout.test.jsx:[2m39:19[22m[39m
+    [90m 37| [39m    [35mawait[39m user[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m"Correo"[39m)[33m,[39m [32m"ana"[39m)[33m;[39m
+    [90m 38| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m 39| [39m    expect(screen.getByText("El correo no es vÃ¡lido.")).toBeInTheDocumâ€¦
+    [90m   | [39m                  [31m^[39m
+    [90m 40| [39m    [34mexpect[39m(screen[33m.[39m[34mgetByLabelText[39m([32m"Nombre"[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m 41| [39m  })[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[8/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Checkout.test.jsx[2m > [22mCheckout Â· el recorrido de la persona[2m > [22mAtrÃ¡s conserva lo que se escribiÃ³
+[31m[1mTestingLibraryElementError[22m: Unable to find an accessible element with the role "button" and name "AtrÃ¡s"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2mâ¯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mâ¯[22m src/test/Checkout.test.jsx:[2m48:29[22m[39m
+    [90m 46| [39m    [35mawait[39m [34mfillDatos[39m(user)[33m;[39m
+    [90m 47| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m 48| [39m    [35mawait[39m user[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByRole[39m([32m"button"[39m[33m,[39m { name[33m:[39m [32m"AtrÃ¡s"[39m }))[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m 49| [39m    [34mexpect[39m(screen[33m.[39m[34mgetByLabelText[39m([32m"Nombre"[39m))[33m.[39m[34mtoHaveValue[39m([32m"Ana Torres"[39m)[33m;[39m
+    [90m 50| [39m    expect(screen.getByLabelText("Correo")).toHaveValue("ana@example.câ€¦
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[9/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Checkout.test.jsx[2m > [22mCheckout Â· el recorrido de la persona[2m > [22mrecorre los tres pasos, paga y muestra el pedido creado
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Medio de pago
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2mâ¯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mâ¯[22m getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:[2m111:38[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mâ¯[22m src/test/Checkout.test.jsx:[2m58:37[22m[39m
+    [90m 56| [39m    [35mawait[39m [34mfillDatos[39m(user)[33m;[39m
+    [90m 57| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m 58| [39m    await user.selectOptions(screen.getByLabelText("Medio de pago"), "â€¦
+    [90m   | [39m                                    [31m^[39m
+    [90m 59| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m 60| [39m    [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([36m/Ana Torres/[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[10/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Checkout.test.jsx[2m > [22mCheckout Â· el recorrido de la persona[2m > [22mmientras paga, el botÃ³n queda deshabilitado
+[31m[1mTestingLibraryElementError[22m: Unable to find an accessible element with the role "button" and name "Pagar"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2mâ¯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mâ¯[22m src/test/Checkout.test.jsx:[2m76:29[22m[39m
+    [90m 74| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m 75| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m 76| [39m    [35mawait[39m user[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByRole[39m([32m"button"[39m[33m,[39m { name[33m:[39m [32m"Pagar"[39m }))[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m 77| [39m    expect(screen.getByRole("button", { name: "Pagando..." })).toBeDisâ€¦
+    [90m 78| [39m    [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m pending[33m.[39m[34mresolve[39m([33mCREATED[39m))[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[11/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Checkout.test.jsx[2m > [22mCheckout Â· el recorrido de la persona[2m > [22mun doble clic en Pagar envÃ­a un solo pedido
+[31m[1mTestingLibraryElementError[22m: Unable to find an accessible element with the role "button" and name "Pagar"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2mâ¯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mâ¯[22m src/test/Checkout.test.jsx:[2m88:32[22m[39m
+    [90m 86| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m 87| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m 88| [39m    [35mawait[39m user[33m.[39m[34mdblClick[39m(screen[33m.[39m[34mgetByRole[39m([32m"button"[39m[33m,[39m { name[33m:[39m [32m"Pagar"[39m }))[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m 89| [39m    [34mexpect[39m(placeOrder)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m1[39m)[33m;[39m
+    [90m 90| [39m    [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m pending[33m.[39m[34mresolve[39m([33mCREATED[39m))[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[12/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/Checkout.test.jsx[2m > [22mCheckout Â· el recorrido de la persona[2m > [22msi el servidor rechaza el pedido, lo dice y deja reintentar
+[31m[1mTestingLibraryElementError[22m: Unable to find an accessible element with the role "button" and name "Pagar"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Checkout":
+  [36m<section[31m
+    [33maria-label[31m=[32m"Checkout"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  list:
+
+  Name "Pasos":
+  [36m<ol[31m
+    [33maria-label[31m=[32m"Pasos"[31m
+    [33mclass[31m=[32m"steps"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[31m
+    [33maria-current[31m=[32m"step"[31m
+  [36m/>[31m
+
+  Name "":
+  [36m<li />[31m
+
+  Name "":
+  [36m<li />[31m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Nombre":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "Correo":
+  [36m<input[31m
+    [33mtype[31m=[32m"email"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "TelÃ©fono":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  Name "DirecciÃ³n":
+  [36m<input[31m
+    [33mtype[31m=[32m"text"[31m
+    [33mvalue[31m=[32m""[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  button:
+
+  Name "Continuar":
+  [36m<button[31m
+    [33mclass[31m=[32m"primary"[31m
+    [33mtype[31m=[32m"button"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section[31m
+      [33maria-label[31m=[32m"Checkout"[31m
+    [36m>[31m
+      [36m<ol[31m
+        [33maria-label[31m=[32m"Pasos"[31m
+        [33mclass[31m=[32m"steps"[31m
+      [36m>[31m
+        [36m<li[31m
+          [33maria-current[31m=[32m"step"[31m
+        [36m>[31m
+          [0m1. Datos[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m2. Pago[0m
+        [36m</li>[31m
+        [36m<li>[31m
+          [0m3. Resumen[0m
+        [36m</li>[31m
+      [36m</ol>[31m
+      [36m<div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mNombre[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mCorreo[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"email"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mTelÃ©fono[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"field"[31m
+        [36m>[31m
+          [36m<label>[31m
+            [0mDirecciÃ³n[0m
+            [36m<input[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mContinuar[0m
+        [36m</button>[31m
+      [36m</div>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2mâ¯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mâ¯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mâ¯[22m src/test/Checkout.test.jsx:[2m100:29[22m[39m
+    [90m 98| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m 99| [39m    [35mawait[39m [34mcont[39m(user)[33m;[39m
+    [90m100| [39m    [35mawait[39m user[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByRole[39m([32m"button"[39m[33m,[39m { name[33m:[39m [32m"Pagar"[39m }))[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m101| [39m    expect(await screen.findByText(/No se pudo crear el pedido: Pedidoâ€¦
+    [90m102| [39m    expect(screen.getByRole("button", { name: "Pagar" })).toBeEnabled(â€¦
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[13/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/cli.test.js[2m > [22mvalidar-pedido Â· el validador de pedidos sin pantalla[2m > [22mun pedido correcto sale con cÃ³digo 0 y dice su total
+[31m[1mAssertionError[22m: expected 'OK pedido vÃ¡lido: 1 lÃ­nea(s), total Sâ€¦' to match /S\/ 128\.00/ 128\.00[39m
+
+[32m- Expected:[39m 
+/S\/ 128\.00/
+
+[31m+ Received:[39m 
+"OK pedido vÃ¡lido: 1 lÃ­nea(s), total S/ 0.00 (envÃ­o S/ 0.00)
+"
+
+[36m [2mâ¯[22m src/test/cli.test.js:[2m25:22[22m[39m
+    [90m 23| [39m    [34mexpect[39m(r[33m.[39mcode)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 24| [39m    [34mexpect[39m(r[33m.[39mstdout)[33m.[39m[34mtoMatch[39m([36m/vÃ¡lido/[39m)[33m;[39m
+    [90m 25| [39m    [34mexpect[39m(r[33m.[39mstdout)[33m.[39m[34mtoMatch[39m([36m/S\/ 128\.00/[39m)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m 26| [39m  })[33m;[39m
+    [90m 27| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[14/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/cli.test.js[2m > [22mvalidar-pedido Â· el validador de pedidos sin pantalla[2m > [22mun pedido con el correo mal sale con cÃ³digo 1 y nombra el campo
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2mâ¯[22m src/test/cli.test.js:[2m30:20[22m[39m
+    [90m 28| [39m  it("un pedido con el correo mal sale con cÃ³digo 1 y nombra el campo"â€¦
+    [90m 29| [39m    [35mconst[39m r [33m=[39m [34mrun[39m([[32m"pedidos/email-malo.json"[39m])[33m;[39m
+    [90m 30| [39m    [34mexpect[39m(r[33m.[39mcode)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                   [31m^[39m
+    [90m 31| [39m    [34mexpect[39m(r[33m.[39mstdout)[33m.[39m[34mtoMatch[39m([36m/email/[39m)[33m;[39m
+    [90m 32| [39m  })[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[15/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/cli.test.js[2m > [22mvalidar-pedido Â· el validador de pedidos sin pantalla[2m > [22muna cantidad sobre el stock y un producto inventado salen con cÃ³digo 1
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2mâ¯[22m src/test/cli.test.js:[2m36:20[22m[39m
+    [90m 34| [39m  it("una cantidad sobre el stock y un producto inventado salen con cÃ³â€¦
+    [90m 35| [39m    [35mconst[39m r [33m=[39m [34mrun[39m([[32m"pedidos/cantidad-mal.json"[39m])[33m;[39m
+    [90m 36| [39m    [34mexpect[39m(r[33m.[39mcode)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                   [31m^[39m
+    [90m 37| [39m    [34mexpect[39m(r[33m.[39mstdout)[33m.[39m[34mtoMatch[39m([36m/lines\[0\].*stock/[39m)[33m;[39m
+    [90m 38| [39m    [34mexpect[39m(r[33m.[39mstdout)[33m.[39m[34mtoMatch[39m([36m/lines\[1\].*producto/[39m)[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[16/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/cli.test.js[2m > [22mvalidar-pedido Â· el validador de pedidos sin pantalla[2m > [22m--json imprime el resultado en JSON para que lo lea otro programa
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2mâ¯[22m src/test/cli.test.js:[2m44:24[22m[39m
+    [90m 42| [39m    [35mconst[39m r [33m=[39m [34mrun[39m([[32m"pedidos/email-malo.json"[39m[33m,[39m [32m"--json"[39m])[33m;[39m
+    [90m 43| [39m    [35mconst[39m data [33m=[39m [33mJSON[39m[33m.[39m[34mparse[39m(r[33m.[39mstdout)[33m;[39m
+    [90m 44| [39m    [34mexpect[39m(data[33m.[39mvalid)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m 45| [39m    [34mexpect[39m(data[33m.[39merrors)[33m.[39m[34mtoEqual[39m([{ field[33m:[39m [32m"email"[39m[33m,[39m code[33m:[39m [32m"email"[39m }])[33m;[39m
+    [90m 46| [39m  })[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[17/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/cli.test.js[2m > [22mvalidar-pedido Â· el validador de pedidos sin pantalla[2m > [22mel total sale del catÃ¡logo aunque el pedido traiga otro precio
+[31m[1mAssertionError[22m: expected +0 to be 59900 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 59900[39m
+[31m+ 0[39m
+
+[36m [2mâ¯[22m src/test/cli.test.js:[2m52:31[22m[39m
+    [90m 50| [39m    [35mconst[39m data [33m=[39m [33mJSON[39m[33m.[39m[34mparse[39m(r[33m.[39mstdout)[33m;[39m
+    [90m 51| [39m    [34mexpect[39m(data[33m.[39mvalid)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 52| [39m    [34mexpect[39m(data[33m.[39mtotals[33m.[39mtotal)[33m.[39m[34mtoBe[39m([34m59900[39m)[33m;[39m
+    [90m   | [39m                              [31m^[39m
+    [90m 53| [39m  })[33m;[39m
+    [90m 54| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[18/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mcrea el pedido con id, estado y los datos del cliente
+[31m[1mTypeError[22m: .toMatch() expects to receive a string, but got undefined[39m
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m12:22[22m[39m
+    [90m 10| [39m  it("crea el pedido con id, estado y los datos del cliente", async ()â€¦
+    [90m 11| [39m    [35mconst[39m order [33m=[39m [35mawait[39m [34mcreateOrder[39m([34mmakeOrder[39m()[33m,[39m [33mCATALOG[39m)[33m;[39m
+    [90m 12| [39m    [34mexpect[39m(order[33m.[39mid)[33m.[39m[34mtoMatch[39m([36m/^PED-\d{4}$/[39m)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m 13| [39m    [34mexpect[39m(order[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m"creado"[39m)[33m;[39m
+    [90m 14| [39m    [34mexpect[39m(order[33m.[39mcustomer)[33m.[39m[34mtoEqual[39m([33mCUSTOMER[39m)[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[19/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mcada pedido recibe un id distinto
+[31m[1mAssertionError[22m: expected undefined not to be undefined // Object.is equality[39m
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m21:22[22m[39m
+    [90m 19| [39m    [35mconst[39m a [33m=[39m [35mawait[39m [34mcreateOrder[39m([34mmakeOrder[39m()[33m,[39m [33mCATALOG[39m)[33m;[39m
+    [90m 20| [39m    [35mconst[39m b [33m=[39m [35mawait[39m [34mcreateOrder[39m([34mmakeOrder[39m()[33m,[39m [33mCATALOG[39m)[33m;[39m
+    [90m 21| [39m    [34mexpect[39m(a[33m.[39mid)[33m.[39mnot[33m.[39m[34mtoBe[39m(b[33m.[39mid)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m 22| [39m  })[33m;[39m
+    [90m 23| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[20/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mguarda el nombre y el precio del catÃ¡logo en cada lÃ­nea
+[31m[1mAssertionError[22m: expected undefined to deeply equal [ { productId: 3, â€¦(3) } ][39m
+
+[32m- Expected:[39m 
+[
+  {
+    "name": "Mouse inalÃ¡mbrico M3",
+    "productId": 3,
+    "qty": 2,
+    "unitPrice": 5900,
+  },
+]
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m26:25[22m[39m
+    [90m 24| [39m  it("guarda el nombre y el precio del catÃ¡logo en cada lÃ­nea", async â€¦
+    [90m 25| [39m    [35mconst[39m order [33m=[39m [35mawait[39m [34mcreateOrder[39m([34mmakeOrder[39m()[33m,[39m [33mCATALOG[39m)[33m;[39m
+    [90m 26| [39m    expect(order.lines).toEqual([{ productId: 3, name: "Mouse inalÃ¡mbrâ€¦
+    [90m   | [39m                        [31m^[39m
+    [90m 27| [39m  })[33m;[39m
+    [90m 28| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[21/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mcalcula subtotal, envÃ­o y total con el catÃ¡logo
+[31m[1mAssertionError[22m: expected [ undefined, undefined, undefined ] to deeply equal [ 11800, 1000, 12800 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   11800,[39m
+[32m-   1000,[39m
+[32m-   12800,[39m
+[31m+   undefined,[39m
+[31m+   undefined,[39m
+[31m+   undefined,[39m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m31:59[22m[39m
+    [90m 29| [39m  [34mit[39m([32m"calcula subtotal, envÃ­o y total con el catÃ¡logo"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 30| [39m    [35mconst[39m order [33m=[39m [35mawait[39m [34mcreateOrder[39m([34mmakeOrder[39m()[33m,[39m [33mCATALOG[39m)[33m;[39m
+    [90m 31| [39m    expect([order.subtotal, order.shipping, order.total]).toEqual([118â€¦
+    [90m   | [39m                                                          [31m^[39m
+    [90m 32| [39m  })[33m;[39m
+    [90m 33| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[22/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mignora el total que manda el navegador
+[31m[1mAssertionError[22m: expected undefined to be 12800 // Object.is equality[39m
+
+[32m- Expected:[39m 
+12800
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m36:25[22m[39m
+    [90m 34| [39m  [34mit[39m([32m"ignora el total que manda el navegador"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 35| [39m    const order = await createOrder({ ...makeOrder(), total: 1 }, CATAâ€¦
+    [90m 36| [39m    [34mexpect[39m(order[33m.[39mtotal)[33m.[39m[34mtoBe[39m([34m12800[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m 37| [39m  })[33m;[39m
+    [90m 38| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[23/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mignora el precio que manda el navegador en la lÃ­nea
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading '0')[39m
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m41:23[22m[39m
+    [90m 39| [39m  it("ignora el precio que manda el navegador en la lÃ­nea", async () =â€¦
+    [90m 40| [39m    const order = await createOrder(makeOrder({ lines: [{ productId: 5â€¦
+    [90m 41| [39m    [34mexpect[39m(order[33m.[39mlines[[34m0[39m][33m.[39munitPrice)[33m.[39m[34mtoBe[39m([34m59900[39m)[33m;[39m
+    [90m   | [39m                      [31m^[39m
+    [90m 42| [39m    [34mexpect[39m(order[33m.[39mtotal)[33m.[39m[34mtoBe[39m([34m59900[39m)[33m;[39m
+    [90m 43| [39m  })[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[24/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mrechaza un correo invÃ¡lido aunque el formulario no lo haya notado
+[31m[1mAssertionError[22m: promise resolved "{}" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m47:44[22m[39m
+    [90m 45| [39m  it("rechaza un correo invÃ¡lido aunque el formulario no lo haya notadâ€¦
+    [90m 46| [39m    const bad = makeOrder({ customer: { ...CUSTOMER, email: "no-es-corâ€¦
+    [90m 47| [39m    await expect(createOrder(bad, CATALOG)).rejects.toThrow("Pedido inâ€¦
+    [90m   | [39m                                           [31m^[39m
+    [90m 48| [39m  })[33m;[39m
+    [90m 49| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[25/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mel error trae la lista de errores de validaciÃ³n
+[31m[1mAssertionError[22m: promise resolved "{}" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m52:44[22m[39m
+    [90m 50| [39m  [34mit[39m([32m"el error trae la lista de errores de validaciÃ³n"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 51| [39m    [35mconst[39m bad [33m=[39m [34mmakeOrder[39m({ customer[33m:[39m { [33m...[39m[33mCUSTOMER[39m[33m,[39m phone[33m:[39m [32m"123"[39m } })[33m;[39m
+    [90m 52| [39m    await expect(createOrder(bad, CATALOG)).rejects.toMatchObject({ erâ€¦
+    [90m   | [39m                                           [31m^[39m
+    [90m 53| [39m  })[33m;[39m
+    [90m 54| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[26/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mrechaza una cantidad mayor que las existencias
+[31m[1mAssertionError[22m: promise resolved "{}" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m57:44[22m[39m
+    [90m 55| [39m  [34mit[39m([32m"rechaza una cantidad mayor que las existencias"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 56| [39m    const bad = makeOrder({ lines: [{ productId: 8, qty: 5, price: 110â€¦
+    [90m 57| [39m    await expect(createOrder(bad, CATALOG)).rejects.toMatchObject({ erâ€¦
+    [90m   | [39m                                           [31m^[39m
+    [90m 58| [39m  })[33m;[39m
+    [90m 59| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[27/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/createOrder.test.js[2m > [22mcreateOrder Â· lo que hace el servidor al recibir un pedido[2m > [22mrechaza un pedido vacÃ­o y un producto inventado
+[31m[1mAssertionError[22m: promise resolved "{}" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2mâ¯[22m src/test/createOrder.test.js:[2m61:65[22m[39m
+    [90m 59| [39m
+    [90m 60| [39m  [34mit[39m([32m"rechaza un pedido vacÃ­o y un producto inventado"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 61| [39m    await expect(createOrder(makeOrder({ lines: [] }), CATALOG)).rejecâ€¦
+    [90m   | [39m                                                                [31m^[39m
+    [90m 62| [39m    await expect(createOrder(makeOrder({ lines: [{ productId: 42, qty:â€¦
+    [90m 63| [39m      [32m"Pedido invÃ¡lido"[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[28/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/filterProducts.test.js[2m > [22mfilterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mbusca en el nombre sin distinguir mayÃºsculas
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[2m    "Mouse inalÃ¡mbrico M3",[22m
+[2m    "Mouse gamer G502",[22m
+[31m+   "Monitor 24 pulgadas",[39m
+[31m+   "Monitor 27 pulgadas curvo",[39m
+[31m+   "AudÃ­fonos con micrÃ³fono",[39m
+[31m+   "Parlante portÃ¡til",[39m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/filterProducts.test.js:[2m13:64[22m[39m
+    [90m 11| [39m
+    [90m 12| [39m  [34mit[39m([32m"busca en el nombre sin distinguir mayÃºsculas"[39m[33m,[39m () [33m=>[39m {
+    [90m 13| [39m    expect(names(filterProducts(CATALOG, { query: "MOUSE" }))).toEqualâ€¦
+    [90m   | [39m                                                               [31m^[39m
+    [90m 14| [39m  })[33m;[39m
+    [90m 15| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[29/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/filterProducts.test.js[2m > [22mfilterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mignora los espacios al borde de la bÃºsqueda
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Parlante portÃ¡til' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[31m+   "Mouse inalÃ¡mbrico M3",[39m
+[31m+   "Mouse gamer G502",[39m
+[31m+   "Monitor 24 pulgadas",[39m
+[31m+   "Monitor 27 pulgadas curvo",[39m
+[31m+   "AudÃ­fonos con micrÃ³fono",[39m
+[2m    "Parlante portÃ¡til",[22m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/filterProducts.test.js:[2m17:70[22m[39m
+    [90m 15| [39m
+    [90m 16| [39m  [34mit[39m([32m"ignora los espacios al borde de la bÃºsqueda"[39m[33m,[39m () [33m=>[39m {
+    [90m 17| [39m    expect(names(filterProducts(CATALOG, { query: "  parlante " }))).tâ€¦
+    [90m   | [39m                                                                     [31m^[39m
+    [90m 18| [39m  })[33m;[39m
+    [90m 19| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[30/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/filterProducts.test.js[2m > [22mfilterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mfiltra por categorÃ­a
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'AudÃ­fonos con micrÃ³fono', â€¦(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[31m+   "Mouse inalÃ¡mbrico M3",[39m
+[31m+   "Mouse gamer G502",[39m
+[31m+   "Monitor 24 pulgadas",[39m
+[31m+   "Monitor 27 pulgadas curvo",[39m
+[2m    "AudÃ­fonos con micrÃ³fono",[22m
+[2m    "Parlante portÃ¡til",[22m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/filterProducts.test.js:[2m21:67[22m[39m
+    [90m 19| [39m
+    [90m 20| [39m  [34mit[39m([32m"filtra por categorÃ­a"[39m[33m,[39m () [33m=>[39m {
+    [90m 21| [39m    expect(names(filterProducts(CATALOG, { category: "Audio" }))).toEqâ€¦
+    [90m   | [39m                                                                  [31m^[39m
+    [90m 22| [39m  })[33m;[39m
+    [90m 23| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[31/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/filterProducts.test.js[2m > [22mfilterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mel precio mÃ¡ximo es inclusive y estÃ¡ en cÃ©ntimos
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[2m    "Mouse inalÃ¡mbrico M3",[22m
+[31m+   "Mouse gamer G502",[39m
+[31m+   "Monitor 24 pulgadas",[39m
+[31m+   "Monitor 27 pulgadas curvo",[39m
+[2m    "AudÃ­fonos con micrÃ³fono",[22m
+[31m+   "Parlante portÃ¡til",[39m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/filterProducts.test.js:[2m29:64[22m[39m
+    [90m 27| [39m
+    [90m 28| [39m  [34mit[39m([32m"el precio mÃ¡ximo es inclusive y estÃ¡ en cÃ©ntimos"[39m[33m,[39m () [33m=>[39m {
+    [90m 29| [39m    expect(names(filterProducts(CATALOG, { maxPrice: 7500 }))).toEqualâ€¦
+    [90m   | [39m                                                               [31m^[39m
+    [90m 30| [39m      [32m"Mouse inalÃ¡mbrico M3"[39m[33m,[39m
+    [90m 31| [39m      [32m"AudÃ­fonos con micrÃ³fono"[39m[33m,[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[32/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/filterProducts.test.js[2m > [22mfilterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mcombina bÃºsqueda y categorÃ­a: el producto debe cumplir las dos
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3', â€¦(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[2m    "Mouse inalÃ¡mbrico M3",[22m
+[2m    "Mouse gamer G502",[22m
+[31m+   "Monitor 24 pulgadas",[39m
+[31m+   "Monitor 27 pulgadas curvo",[39m
+[31m+   "AudÃ­fonos con micrÃ³fono",[39m
+[31m+   "Parlante portÃ¡til",[39m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/filterProducts.test.js:[2m36:85[22m[39m
+    [90m 34| [39m
+    [90m 35| [39m  it("combina bÃºsqueda y categorÃ­a: el producto debe cumplir las dos",â€¦
+    [90m 36| [39m    expect(names(filterProducts(CATALOG, { query: "mouse", category: "â€¦
+    [90m   | [39m                                                                                    [31m^[39m
+    [90m 37| [39m      [32m"Mouse inalÃ¡mbrico M3"[39m[33m,[39m
+    [90m 38| [39m      [32m"Mouse gamer G502"[39m[33m,[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[33/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/filterProducts.test.js[2m > [22mfilterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22mcombina los tres filtros
+[31m[1mAssertionError[22m: expected [ 'Teclado mecÃ¡nico K87', â€¦(7) ] to deeply equal [ 'Mouse inalÃ¡mbrico M3' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "Teclado mecÃ¡nico K87",[39m
+[31m+   "Teclado compacto K60",[39m
+[2m    "Mouse inalÃ¡mbrico M3",[22m
+[31m+   "Mouse gamer G502",[39m
+[31m+   "Monitor 24 pulgadas",[39m
+[31m+   "Monitor 27 pulgadas curvo",[39m
+[31m+   "AudÃ­fonos con micrÃ³fono",[39m
+[31m+   "Parlante portÃ¡til",[39m
+[2m  ][22m
+
+[36m [2mâ¯[22m src/test/filterProducts.test.js:[2m44:101[22m[39m
+    [90m 42| [39m
+    [90m 43| [39m  [34mit[39m([32m"combina los tres filtros"[39m[33m,[39m () [33m=>[39m {
+    [90m 44| [39m    expect(names(filterProducts(CATALOG, { query: "mouse", category: "â€¦
+    [90m   | [39m                                                                                                    [31m^[39m
+    [90m 45| [39m      [32m"Mouse inalÃ¡mbrico M3"[39m[33m,[39m
+    [90m 46| [39m    ])[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[34/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/filterProducts.test.js[2m > [22mfilterProducts Â· una bÃºsqueda, una categorÃ­a y un precio mÃ¡ximo[2m > [22msin coincidencias devuelve un arreglo vacÃ­o
+[31m[1mAssertionError[22m: expected [ { id: 1, â€¦(5) }, â€¦(7) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "category": "Teclados",[39m
+[31m+     "description": "Teclado mecÃ¡nico de 87 teclas con interruptores lineales.",[39m
+[31m+     "id": 1,[39m
+[31m+     "name": "Teclado mecÃ¡nico K87",[39m
+[31m+     "price": 18900,[39m
+[31m+     "stock": 12,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "category": "Teclados",[39m
+[31m+     "description": "Formato de 60 por ciento, cable desmontable.",[39m
+[31m+     "id": 2,[39m
+[31m+     "name": "Teclado compacto K60",[39m
+[31m+     "price": 12900,[39m
+[31m+     "stock": 5,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "category": "Ratones",[39m
+[31m+     "description": "Mouse inalÃ¡mbrico de 1600 DPI y pila incluida.",[39m
+[31m+     "id": 3,[39m
+[31m+     "name": "Mouse inalÃ¡mbrico M3",[39m
+[31m+     "price": 5900,[39m
+[31m+     "stock": 20,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "category": "Ratones",[39m
+[31m+     "description": "Sensor Ã³ptico de 16000 DPI y peso ajustable.",[39m
+[31m+     "id": 4,[39m
+[31m+     "name": "Mouse gamer G502",[39m
+[31m+     "price": 10000,[39m
+[31m+     "stock": 3,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "category": "Monitores",[39m
+[31m+     "description": "Panel IPS Full HD de 75 Hz.",[39m
+[31m+     "id": 5,[39m
+[31m+     "name": "Monitor 24 pulgadas",[39m
+[31m+     "price": 59900,[39m
+[31m+     "stock": 4,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "category": "Monitores",[39m
+[31m+     "description": "Panel curvo QHD de 144 Hz.",[39m
+[31m+     "id": 6,[39m
+[31m+     "name": "Monitor 27 pulgadas curvo",[39m
+[31m+     "price": 89900,[39m
+[31m+     "stock": 2,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "category": "Audio",[39m
+[31m+     "description": "Diadema cerrada con micrÃ³fono plegable.",[39m
+[31m+     "id": 7,[39m
+[31m+     "name": "AudÃ­fonos con micrÃ³fono",[39m
+[31m+     "price": 7500,[39m
+[31m+     "stock": 15,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "category": "Audio",[39m
+[31m+     "description": "Parlante Bluetooth resistente al agua. Queda una unidad.",[39m
+[31m+     "id": 8,[39m
+[31m+     "name": "Parlante portÃ¡til",[39m
+[31m+     "price": 11000,[39m
+[31m+     "stock": 1,[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2mâ¯[22m src/test/filterProducts.test.js:[2m50:61[22m[39m
+    [90m 48| [39m
+    [90m 49| [39m  [34mit[39m([32m"sin coincidencias devuelve un arreglo vacÃ­o"[39m[33m,[39m () [33m=>[39m {
+    [90m 50| [39m    expect(filterProducts(CATALOG, { query: "impresora" })).toEqual([]â€¦
+    [90m   | [39m                                                            [31m^[39m
+    [90m 51| [39m  })[33m;[39m
+    [90m 52| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[35/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/orderTotal.test.js[2m > [22morderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22msubtotal = precio del catÃ¡logo x cantidad, y suma el envÃ­o
+[31m[1mAssertionError[22m: expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 11800, â€¦(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "shipping": 1000,[39m
+[32m-   "subtotal": 11800,[39m
+[32m-   "total": 12800,[39m
+[31m+   "shipping": 0,[39m
+[31m+   "subtotal": 0,[39m
+[31m+   "total": 0,[39m
+[2m  }[22m
+
+[36m [2mâ¯[22m src/test/orderTotal.test.js:[2m11:61[22m[39m
+    [90m  9| [39m
+    [90m 10| [39m  it("subtotal = precio del catÃ¡logo x cantidad, y suma el envÃ­o", () â€¦
+    [90m 11| [39m    expect(orderTotal([{ productId: 3, qty: 2 }], CATALOG)).toEqual({ â€¦
+    [90m   | [39m                                                            [31m^[39m
+    [90m 12| [39m  })[33m;[39m
+    [90m 13| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[36/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/orderTotal.test.js[2m > [22morderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22msuma varias lÃ­neas
+[31m[1mAssertionError[22m: expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 20900, shipping: +0, â€¦(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "shipping": 0,[22m
+[32m-   "subtotal": 20900,[39m
+[32m-   "total": 20900,[39m
+[31m+   "subtotal": 0,[39m
+[31m+   "total": 0,[39m
+[2m  }[22m
+
+[36m [2mâ¯[22m src/test/orderTotal.test.js:[2m23:7[22m[39m
+    [90m 21| [39m        [33mCATALOG[39m
+    [90m 22| [39m      )
+    [90m 23| [39m    )[33m.[39m[34mtoEqual[39m({ subtotal[33m:[39m [34m20900[39m[33m,[39m shipping[33m:[39m [34m0[39m[33m,[39m total[33m:[39m [34m20900[39m })[33m;[39m
+    [90m   | [39m      [31m^[39m
+    [90m 24| [39m  })[33m;[39m
+    [90m 25| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[37/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/orderTotal.test.js[2m > [22morderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mel envÃ­o es gratis justo en S/ 200.00 (el lÃ­mite es inclusive)
+[31m[1mAssertionError[22m: expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 20000, shipping: +0, â€¦(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "shipping": 0,[22m
+[32m-   "subtotal": 20000,[39m
+[32m-   "total": 20000,[39m
+[31m+   "subtotal": 0,[39m
+[31m+   "total": 0,[39m
+[2m  }[22m
+
+[36m [2mâ¯[22m src/test/orderTotal.test.js:[2m27:61[22m[39m
+    [90m 25| [39m
+    [90m 26| [39m  it("el envÃ­o es gratis justo en S/ 200.00 (el lÃ­mite es inclusive)",â€¦
+    [90m 27| [39m    expect(orderTotal([{ productId: 4, qty: 2 }], CATALOG)).toEqual({ â€¦
+    [90m   | [39m                                                            [31m^[39m
+    [90m 28| [39m  })[33m;[39m
+    [90m 29| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[38/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/orderTotal.test.js[2m > [22morderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mun cÃ©ntimo por debajo del lÃ­mite todavÃ­a paga envÃ­o
+[31m[1mAssertionError[22m: expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 19999, â€¦(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "shipping": 1000,[39m
+[32m-   "subtotal": 19999,[39m
+[32m-   "total": 20999,[39m
+[31m+   "shipping": 0,[39m
+[31m+   "subtotal": 0,[39m
+[31m+   "total": 0,[39m
+[2m  }[22m
+
+[36m [2mâ¯[22m src/test/orderTotal.test.js:[2m32:62[22m[39m
+    [90m 30| [39m  [34mit[39m([32m"un cÃ©ntimo por debajo del lÃ­mite todavÃ­a paga envÃ­o"[39m[33m,[39m () [33m=>[39m {
+    [90m 31| [39m    const catalog = [{ id: 99, name: "Prueba", price: 19999, stock: 5 â€¦
+    [90m 32| [39m    expect(orderTotal([{ productId: 99, qty: 1 }], catalog)).toEqual({â€¦
+    [90m   | [39m                                                             [31m^[39m
+    [90m 33| [39m  })[33m;[39m
+    [90m 34| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[39/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/orderTotal.test.js[2m > [22morderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mignora el precio que manda el navegador
+[31m[1mAssertionError[22m: expected { subtotal: +0, shipping: +0, â€¦(1) } to deeply equal { subtotal: 59900, shipping: +0, â€¦(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "shipping": 0,[22m
+[32m-   "subtotal": 59900,[39m
+[32m-   "total": 59900,[39m
+[31m+   "subtotal": 0,[39m
+[31m+   "total": 0,[39m
+[2m  }[22m
+
+[36m [2mâ¯[22m src/test/orderTotal.test.js:[2m40:71[22m[39m
+    [90m 38| [39m
+    [90m 39| [39m  [34mit[39m([32m"ignora el precio que manda el navegador"[39m[33m,[39m () [33m=>[39m {
+    [90m 40| [39m    expect(orderTotal([{ productId: 5, qty: 1, price: 1 }], CATALOG)).â€¦
+    [90m   | [39m                                                                      [31m^[39m
+    [90m 41| [39m      subtotal[33m:[39m [34m59900[39m[33m,[39m
+    [90m 42| [39m      shipping[33m:[39m [34m0[39m[33m,[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[40/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/orderTotal.test.js[2m > [22morderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mun producto que no existe lanza un error
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2mâ¯[22m src/test/orderTotal.test.js:[2m48:68[22m[39m
+    [90m 46| [39m
+    [90m 47| [39m  [34mit[39m([32m"un producto que no existe lanza un error"[39m[33m,[39m () [33m=>[39m {
+    [90m 48| [39m    expect(() => orderTotal([{ productId: 42, qty: 1 }], CATALOG)).toTâ€¦
+    [90m   | [39m                                                                   [31m^[39m
+    [90m 49| [39m  })[33m;[39m
+    [90m 50| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[41/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/orderTotal.test.js[2m > [22morderTotal Â· el total lo calcula el servidor con el catÃ¡logo[2m > [22mtodo es entero: no hay cÃ©ntimos torcidos
+[31m[1mAssertionError[22m: expected +0 to be 22500 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 22500[39m
+[31m+ 0[39m
+
+[36m [2mâ¯[22m src/test/orderTotal.test.js:[2m54:19[22m[39m
+    [90m 52| [39m    const { subtotal, total } = orderTotal([{ productId: 7, qty: 3 }],â€¦
+    [90m 53| [39m    [34mexpect[39m([33mNumber[39m[33m.[39m[34misInteger[39m(subtotal))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 54| [39m    [34mexpect[39m(total)[33m.[39m[34mtoBe[39m([34m22500[39m)[33m;[39m
+    [90m   | [39m                  [31m^[39m
+    [90m 55| [39m  })[33m;[39m
+    [90m 56| [39m})[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[42/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msetField cambia un campo y deja los demÃ¡s
+[31m[1mAssertionError[22m: expected { Object (name, email, ...) } to match object { name: 'Ana Torres', â€¦(2) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "email": "ana@example.com",[39m
+[32m-   "name": "Ana Torres",[39m
+[31m+   "email": "",[39m
+[31m+   "name": "",[39m
+[2m    "phone": "",[22m
+[2m  }[22m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m38:33[22m[39m
+    [90m 36| [39m    [34mact[39m(() [33m=>[39m result[33m.[39mcurrent[33m.[39m[34msetField[39m([32m"name"[39m[33m,[39m [32m"Ana Torres"[39m))[33m;[39m
+    [90m 37| [39m    [34mact[39m(() [33m=>[39m result[33m.[39mcurrent[33m.[39m[34msetField[39m([32m"email"[39m[33m,[39m [32m"ana@example.com"[39m))[33m;[39m
+    [90m 38| [39m    expect(result.current.form).toMatchObject({ name: "Ana Torres", emâ€¦
+    [90m   | [39m                                [31m^[39m
+    [90m 39| [39m  })[33m;[39m
+    [90m 40| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[43/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mnext con datos invÃ¡lidos no avanza y marca cada campo
+[31m[1mAssertionError[22m: expected {} to deeply equal { email: 'email', phone: 'telefono' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "email": "email",[39m
+[32m-   "phone": "telefono",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m46:35[22m[39m
+    [90m 44| [39m    [34mnext[39m(result)[33m;[39m
+    [90m 45| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mstep)[33m.[39m[34mtoBe[39m([32m"datos"[39m)[33m;[39m
+    [90m 46| [39m    expect(result.current.errors).toEqual({ email: "email", phone: "teâ€¦
+    [90m   | [39m                                  [31m^[39m
+    [90m 47| [39m  })[33m;[39m
+    [90m 48| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[44/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mnext devuelve false si hay errores y true si avanza
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m60:16[22m[39m
+    [90m 58| [39m      ok [33m=[39m result[33m.[39mcurrent[33m.[39m[34mnext[39m()[33m;[39m
+    [90m 59| [39m    })[33m;[39m
+    [90m 60| [39m    [34mexpect[39m(ok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m               [31m^[39m
+    [90m 61| [39m  })[33m;[39m
+    [90m 62| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[45/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mcon los datos bien, pasa a pago y borra los errores
+[31m[1mAssertionError[22m: expected 'datos' to be 'pago' // Object.is equality[39m
+
+Expected: [32m"pago"[39m
+Received: [31m"datos"[39m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m69:33[22m[39m
+    [90m 67| [39m    [34mfill[39m(result[33m,[39m [33mCUSTOMER[39m)[33m;[39m
+    [90m 68| [39m    [34mnext[39m(result)[33m;[39m
+    [90m 69| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mstep)[33m.[39m[34mtoBe[39m([32m"pago"[39m)[33m;[39m
+    [90m   | [39m                                [31m^[39m
+    [90m 70| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39merrors)[33m.[39m[34mtoEqual[39m({})[33m;[39m
+    [90m 71| [39m  })[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[46/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22men pago, un medio inexistente no avanza
+[31m[1mAssertionError[22m: expected 'datos' to be 'pago' // Object.is equality[39m
+
+Expected: [32m"pago"[39m
+Received: [31m"datos"[39m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m79:33[22m[39m
+    [90m 77| [39m    [34mact[39m(() [33m=>[39m result[33m.[39mcurrent[33m.[39m[34msetField[39m([32m"method"[39m[33m,[39m [32m"efectivo"[39m))[33m;[39m
+    [90m 78| [39m    [34mnext[39m(result)[33m;[39m
+    [90m 79| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mstep)[33m.[39m[34mtoBe[39m([32m"pago"[39m)[33m;[39m
+    [90m   | [39m                                [31m^[39m
+    [90m 80| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39merrors)[33m.[39m[34mtoEqual[39m({ payment[33m:[39m [32m"pago"[39m })[33m;[39m
+    [90m 81| [39m  })[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[47/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mde pago pasa al resumen
+[31m[1mAssertionError[22m: expected 'datos' to be 'resumen' // Object.is equality[39m
+
+Expected: [32m"resumen"[39m
+Received: [31m"datos"[39m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m86:33[22m[39m
+    [90m 84| [39m    [35mconst[39m { result } [33m=[39m [34msetup[39m()[33m;[39m
+    [90m 85| [39m    [34mtoSummary[39m(result)[33m;[39m
+    [90m 86| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mstep)[33m.[39m[34mtoBe[39m([32m"resumen"[39m)[33m;[39m
+    [90m   | [39m                                [31m^[39m
+    [90m 87| [39m  })[33m;[39m
+    [90m 88| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[48/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mback conserva todo lo que la persona escribiÃ³
+[31m[1mAssertionError[22m: expected { Object (name, email, ...) } to match object { name: 'Ana Torres', â€¦(3) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "address": "Av. Cayma 123, Arequipa",[39m
+[32m-   "email": "ana@example.com",[39m
+[32m-   "name": "Ana Torres",[39m
+[32m-   "phone": "987654321",[39m
+[31m+   "address": "",[39m
+[31m+   "email": "",[39m
+[31m+   "name": "",[39m
+[31m+   "phone": "",[39m
+[2m  }[22m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m95:33[22m[39m
+    [90m 93| [39m    [34mback[39m(result)[33m;[39m
+    [90m 94| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mstep)[33m.[39m[34mtoBe[39m([32m"datos"[39m)[33m;[39m
+    [90m 95| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mform)[33m.[39m[34mtoMatchObject[39m([33mCUSTOMER[39m)[33m;[39m
+    [90m   | [39m                                [31m^[39m
+    [90m 96| [39m  })[33m;[39m
+    [90m 97| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[49/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mal llegar al resumen, los datos del primer paso siguen ahÃ­
+[31m[1mAssertionError[22m: expected { Object (name, email, ...) } to match object { name: 'Ana Torres', â€¦(3) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "address": "Av. Cayma 123, Arequipa",[39m
+[32m-   "email": "ana@example.com",[39m
+[32m-   "name": "Ana Torres",[39m
+[32m-   "phone": "987654321",[39m
+[31m+   "address": "",[39m
+[31m+   "email": "",[39m
+[31m+   "name": "",[39m
+[31m+   "phone": "",[39m
+[2m  }[22m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m101:33[22m[39m
+    [90m 99| [39m    [35mconst[39m { result } [33m=[39m [34msetup[39m()[33m;[39m
+    [90m100| [39m    [34mtoSummary[39m(result)[33m;[39m
+    [90m101| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mform)[33m.[39m[34mtoMatchObject[39m([33mCUSTOMER[39m)[33m;[39m
+    [90m   | [39m                                [31m^[39m
+    [90m102| [39m  })[33m;[39m
+    [90m103| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[50/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msubmit envÃ­a al servidor lo escrito en todos los pasos
+[31m[1mAssertionError[22m: expected "spy" to be called 1 times, but got 0 times[39m
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m122:25[22m[39m
+    [90m120| [39m    [34mtoSummary[39m(result)[33m;[39m
+    [90m121| [39m    [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m [35mvoid[39m ([35mawait[39m result[33m.[39mcurrent[33m.[39m[34msubmit[39m()))[33m;[39m
+    [90m122| [39m    [34mexpect[39m(createOrder)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m123| [39m    [34mexpect[39m(createOrder)[33m.[39m[34mtoHaveBeenCalledWith[39m(
+    [90m124| [39m      expect[33m.[39m[34mobjectContaining[39m({
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[51/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msubmitting es true mientras el servidor responde y false al terminar
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m140:39[22m[39m
+    [90m138| [39m      running [33m=[39m result[33m.[39mcurrent[33m.[39m[34msubmit[39m()[33m;[39m
+    [90m139| [39m    })[33m;[39m
+    [90m140| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39msubmitting)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                      [31m^[39m
+    [90m141| [39m    [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m {
+    [90m142| [39m      pending[33m.[39m[34mresolve[39m([33mCREATED[39m)[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[52/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msi el servidor responde, guarda el pedido y pasa a confirmado
+[31m[1mAssertionError[22m: expected 'datos' to be 'confirmado' // Object.is equality[39m
+
+Expected: [32m"confirmado"[39m
+Received: [31m"datos"[39m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m152:33[22m[39m
+    [90m150| [39m    [34mtoSummary[39m(result)[33m;[39m
+    [90m151| [39m    [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m [35mvoid[39m ([35mawait[39m result[33m.[39mcurrent[33m.[39m[34msubmit[39m()))[33m;[39m
+    [90m152| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mstep)[33m.[39m[34mtoBe[39m([32m"confirmado"[39m)[33m;[39m
+    [90m   | [39m                                [31m^[39m
+    [90m153| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39morder)[33m.[39m[34mtoEqual[39m([33mCREATED[39m)[33m;[39m
+    [90m154| [39m  })[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[53/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22msi el servidor rechaza, guarda el error y se queda en el resumen
+[31m[1mAssertionError[22m: expected 'datos' to be 'resumen' // Object.is equality[39m
+
+Expected: [32m"resumen"[39m
+Received: [31m"datos"[39m
+
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m161:33[22m[39m
+    [90m159| [39m    [34mtoSummary[39m(result)[33m;[39m
+    [90m160| [39m    [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m [35mvoid[39m ([35mawait[39m result[33m.[39mcurrent[33m.[39m[34msubmit[39m()))[33m;[39m
+    [90m161| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mstep)[33m.[39m[34mtoBe[39m([32m"resumen"[39m)[33m;[39m
+    [90m   | [39m                                [31m^[39m
+    [90m162| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39merror)[33m.[39m[34mtoBe[39m(failure)[33m;[39m
+    [90m163| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39msubmitting)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[54/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mdos submit en el mismo instante envÃ­an un solo pedido
+[31m[1mAssertionError[22m: expected "spy" to be called 1 times, but got 0 times[39m
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m178:25[22m[39m
+    [90m176| [39m      [35mawait[39m [33mPromise[39m[33m.[39m[34mall[39m([first[33m,[39m second])[33m;[39m
+    [90m177| [39m    })[33m;[39m
+    [90m178| [39m    [34mexpect[39m(createOrder)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m179| [39m  })[33m;[39m
+    [90m180| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[55/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/useCheckout.test.jsx[2m > [22museCheckout Â· los pasos y lo que se escribe en ellos[2m > [22mdespuÃ©s de un fallo se puede reintentar
+[31m[1mAssertionError[22m: expected "spy" to be called 2 times, but got 0 times[39m
+[36m [2mâ¯[22m src/test/useCheckout.test.jsx:[2m187:25[22m[39m
+    [90m185| [39m    [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m [35mvoid[39m ([35mawait[39m result[33m.[39mcurrent[33m.[39m[34msubmit[39m()))[33m;[39m
+    [90m186| [39m    [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m [35mvoid[39m ([35mawait[39m result[33m.[39mcurrent[33m.[39m[34msubmit[39m()))[33m;[39m
+    [90m187| [39m    [34mexpect[39m(createOrder)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m2[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m188| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39mstep)[33m.[39m[34mtoBe[39m([32m"confirmado"[39m)[33m;[39m
+    [90m189| [39m    [34mexpect[39m(result[33m.[39mcurrent[33m.[39merror)[33m.[39m[34mtoBeNull[39m()[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[56/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mel nombre necesita al menos 3 letras
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { field: 'name', code: 'nombre' } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "nombre",[39m
+[32m-     "field": "name",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m13:67[22m[39m
+    [90m 11| [39m
+    [90m 12| [39m  [34mit[39m([32m"el nombre necesita al menos 3 letras"[39m[33m,[39m () [33m=>[39m {
+    [90m 13| [39m    expect(validateOrder(withCustomer({ name: " A " }), CATALOG)).toEqâ€¦
+    [90m   | [39m                                                                  [31m^[39m
+    [90m 14| [39m  })[33m;[39m
+    [90m 15| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[57/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo ana
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo ana@
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo ana@correo
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo ana torres@correo.com
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el correo @correo.com
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { field: 'email', code: 'email' } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "email",[39m
+[32m-     "field": "email",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m17:61[22m[39m
+    [90m 15| [39m
+    [90m 16| [39m  it.each(["ana", "ana@", "ana@correo", "ana torres@correo.com", "@corâ€¦
+    [90m 17| [39m    expect(validateOrder(withCustomer({ email }), CATALOG)).toEqual([{â€¦
+    [90m   | [39m                                                            [31m^[39m
+    [90m 18| [39m  })[33m;[39m
+    [90m 19| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[58/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono 87654321
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono 187654321
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono 9876543210
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono 98765432a
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza el telÃ©fono 
+[31m[1mAssertionError[22m: expected [] to deeply equal [ Array(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "telefono",[39m
+[32m-     "field": "phone",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m21:61[22m[39m
+    [90m 19| [39m
+    [90m 20| [39m  it.each(["87654321", "187654321", "9876543210", "98765432a", ""])("râ€¦
+    [90m 21| [39m    expect(validateOrder(withCustomer({ phone }), CATALOG)).toEqual([{â€¦
+    [90m   | [39m                                                            [31m^[39m
+    [90m 22| [39m  })[33m;[39m
+    [90m 23| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[59/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mla direcciÃ³n necesita al menos 5 caracteres
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { field: 'address', â€¦(1) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "direccion",[39m
+[32m-     "field": "address",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m25:70[22m[39m
+    [90m 23| [39m
+    [90m 24| [39m  [34mit[39m([32m"la direcciÃ³n necesita al menos 5 caracteres"[39m[33m,[39m () [33m=>[39m {
+    [90m 25| [39m    expect(validateOrder(withCustomer({ address: "Av." }), CATALOG)).tâ€¦
+    [90m   | [39m                                                                     [31m^[39m
+    [90m 26| [39m  })[33m;[39m
+    [90m 27| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[60/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mun dato que no es texto cuenta como invÃ¡lido y no revienta
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'name', 'email' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "name",[39m
+[32m-   "email",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m30:40[22m[39m
+    [90m 28| [39m  it("un dato que no es texto cuenta como invÃ¡lido y no revienta", () â€¦
+    [90m 29| [39m    const errors = validateOrder(withCustomer({ name: null, email: 5 }â€¦
+    [90m 30| [39m    [34mexpect[39m(errors[33m.[39m[34mmap[39m((e) [33m=>[39m e[33m.[39mfield))[33m.[39m[34mtoEqual[39m([[32m"name"[39m[33m,[39m [32m"email"[39m])[33m;[39m
+    [90m   | [39m                                       [31m^[39m
+    [90m 31| [39m  })[33m;[39m
+    [90m 32| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[61/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mun pedido sin lÃ­neas es invÃ¡lido
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { field: 'lines', code: 'vacio' } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "vacio",[39m
+[32m-     "field": "lines",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m34:62[22m[39m
+    [90m 32| [39m
+    [90m 33| [39m  [34mit[39m([32m"un pedido sin lÃ­neas es invÃ¡lido"[39m[33m,[39m () [33m=>[39m {
+    [90m 34| [39m    expect(validateOrder(makeOrder({ lines: [] }), CATALOG)).toEqual([â€¦
+    [90m   | [39m                                                             [31m^[39m
+    [90m 35| [39m  })[33m;[39m
+    [90m 36| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[62/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mun producto que no existe en el catÃ¡logo es invÃ¡lido
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { field: 'lines[0]', â€¦(1) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "producto",[39m
+[32m-     "field": "lines[0]",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m38:65[22m[39m
+    [90m 36| [39m
+    [90m 37| [39m  [34mit[39m([32m"un producto que no existe en el catÃ¡logo es invÃ¡lido"[39m[33m,[39m () [33m=>[39m {
+    [90m 38| [39m    expect(validateOrder(withLine({ productId: 42 }), CATALOG)).toEquaâ€¦
+    [90m   | [39m                                                                [31m^[39m
+    [90m 39| [39m  })[33m;[39m
+    [90m 40| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[63/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad 0
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad -2
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad 1.5
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad 2
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza la cantidad null
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { field: 'lines[0]', â€¦(1) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "cantidad",[39m
+[32m-     "field": "lines[0]",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m42:55[22m[39m
+    [90m 40| [39m
+    [90m 41| [39m  it[33m.[39m[34meach[39m([[34m0[39m[33m,[39m [33m-[39m[34m2[39m[33m,[39m [34m1.5[39m[33m,[39m [32m"2"[39m[33m,[39m [35mnull[39m])([32m"rechaza la cantidad %s"[39m[33m,[39m (qty) [33m=>[39m {
+    [90m 42| [39m    expect(validateOrder(withLine({ qty }), CATALOG)).toEqual([{ fieldâ€¦
+    [90m   | [39m                                                      [31m^[39m
+    [90m 43| [39m  })[33m;[39m
+    [90m 44| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[64/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza una cantidad mayor que las existencias
+[31m[1mAssertionError[22m: expected [] to deeply equal [ Array(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "stock",[39m
+[32m-     "field": "lines[0]",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m47:72[22m[39m
+    [90m 45| [39m  [34mit[39m([32m"rechaza una cantidad mayor que las existencias"[39m[33m,[39m () [33m=>[39m {
+    [90m 46| [39m    [90m// El Parlante portÃ¡til (id 8) tiene 1 unidad.[39m
+    [90m 47| [39m    expect(validateOrder(withLine({ productId: 8, qty: 2 }), CATALOG))â€¦
+    [90m   | [39m                                                                       [31m^[39m
+    [90m 48| [39m    expect(validateOrder(withLine({ productId: 8, qty: 1 }), CATALOG))â€¦
+    [90m 49| [39m  })[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[65/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mindica en quÃ© lÃ­nea estÃ¡ el problema
+
+[31m[1mAssertionError[22m: expected [] to deeply equal [ Array(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "stock",[39m
+[32m-     "field": "lines[1]",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m58:43[22m[39m
+    [90m 56| [39m      ][33m,[39m
+    [90m 57| [39m    })[33m;[39m
+    [90m 58| [39m    expect(validateOrder(order, CATALOG)).toEqual([{ field: "lines[1]"â€¦
+    [90m   | [39m                                          [31m^[39m
+    [90m 59| [39m  })[33m;[39m
+    [90m 60| [39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[66/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mrechaza un medio de pago que no existe
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { field: 'payment', code: 'pago' } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "code": "pago",[39m
+[32m-     "field": "payment",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m62:84[22m[39m
+    [90m 60| [39m
+    [90m 61| [39m  [34mit[39m([32m"rechaza un medio de pago que no existe"[39m[33m,[39m () [33m=>[39m {
+    [90m 62| [39m    expect(validateOrder(makeOrder({ payment: { method: "efectivo" } }â€¦
+    [90m   | [39m                                                                                   [31m^[39m
+    [90m 63| [39m      { field[33m:[39m [32m"payment"[39m[33m,[39m code[33m:[39m [32m"pago"[39m }[33m,[39m
+    [90m 64| [39m    ])[33m;[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[67/80]âŽ¯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/validateOrder.test.js[2m > [22mvalidateOrder Â· el servidor valida el pedido completo[2m > [22mdevuelve todos los errores a la vez, en el orden del formulario
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'name', 'email', 'phone', â€¦(3) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "name",[39m
+[32m-   "email",[39m
+[32m-   "phone",[39m
+[32m-   "address",[39m
+[32m-   "lines",[39m
+[32m-   "payment",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2mâ¯[22m src/test/validateOrder.test.js:[2m74:63[22m[39m
+    [90m 72| [39m      payment[33m:[39m { method[33m:[39m [32m"cheque"[39m }[33m,[39m
+    [90m 73| [39m    })[33m;[39m
+    [90m 74| [39m    [34mexpect[39m([34mvalidateOrder[39m(order[33m,[39m [33mCATALOG[39m)[33m.[39m[34mmap[39m((e) [33m=>[39m e[33m.[39mfield))[33m.[39m[34mtoEqual[39m([
+    [90m   | [39m                                                              [31m^[39m
+    [90m 75| [39m      [32m"name"[39m[33m,[39m
+    [90m 76| [39m      [32m"email"[39m[33m,[39m
+
+[31m[2mâŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯âŽ¯[68/80]âŽ¯[22m[39m
+
+[2m Test Files [22m [1m[31m9 failed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[31m80 failed[39m[22m[2m | [22m[1m[32m18 passed[39m[22m[90m (98)[39m
+[2m   Start at [22m 16:07:21
+[2m   Duration [22m 9.37s[2m (transform 582ms, setup 4.28s, collect 1.86s, tests 10.66s, environment 11.66s, prepare 2.07s)[22m
+
+### Conteo de pruebas por archivo (lÃ­nea base)
+
+| Archivo de prueba | Pasan | Fallan | Total |
+| --- | ---: | ---: | ---: |
+| `src/test/cli.test.js` | 1 | 5 | 6 |
+| `src/test/orderTotal.test.js` | 2 | 7 | 9 |
+| `src/test/filterProducts.test.js` | 3 | 7 | 10 |
+| `src/test/createOrder.test.js` | 2 | 10 | 12 |
+| `src/test/validateOrder.test.js` | 1 | 24 | 25 |
+| `src/test/useCheckout.test.jsx` | 4 | 14 | 18 |
+| `src/test/Catalog.test.jsx` | 2 | 5 | 7 |
+| `src/test/App.test.jsx` | 2 | 2 | 4 |
+| `src/test/Checkout.test.jsx` | 1 | 6 | 7 |
+| **Total** | **18** | **80** | **98** |
+
+Resumen del corredor: `Test Files 9 failed (9)`, `Tests 80 failed | 18 passed (98)`.
+
+### Resumen de AGENTS.md
+
+**QuÃ© puede hacer el agente:** editar solo los cinco mÃ³dulos de `src/shop/` (`filterProducts`, `validateOrder`, `orderTotal`, `createOrder`, `useCheckout`) y, en la parte 6, los mismos cinco de `src/ai/`; correr las pruebas de un archivo, `npm run build`, la compuerta (`npm run compuerta -- --json`, o `--origen ai --json`) y el validador (`npm run validar -- pedidos/ok.json`); proponer cambios en un archivo por turno con una explicaciÃ³n de dos frases; dejar una bitÃ¡cora corta.
+
+**QuÃ© NO puede hacer:** tocar pruebas, pantallas, `App.jsx`, `lib/`, `data/`, `scripts/`, `pedidos/`, `package.json`, `vite.config.js` ni `.env.*`; instalar paquetes ni cambiar versiones; hacer `git push` ni borrar archivos; cobrar, enviar pedidos reales ni llamar a servicios de pago; usar el `price` o `total` del navegador en el servidor (si una prueba solo pasa asÃ­, detenerse y preguntar); decidir reglas de negocio (umbral de envÃ­o gratis, cuÃ¡ndo se descuenta stock, medios de pago); dar por terminado nada en rojo.
+
+**Reglas de trabajo:** dinero en enteros (cÃ©ntimos); lo que decide el servidor se recalcula con el catÃ¡logo; un turno termina con las pruebas de su archivo en verde y el trabajo con la compuerta en 0.
+
+<!-- APPEND_HERE -->
+
