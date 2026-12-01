@@ -4858,5 +4858,87 @@ El pedido manda `"price": 1` en su línea y `"total": 1` (un valor inventado por
 
 En coma flotante IEEE-754, `0.1 + 0.2` da `0.30000000000000004`, así que `0.1 + 0.2 === 0.3` es falso. Con dinero eso se traduce en centavos fantasma y comparaciones de umbral incorrectas. Guardando todo como enteros (céntimos), `1000 + 2000 === 3000` siempre, y `subtotal >= 20000` es exacto inclusive en el límite.
 
+## PASO 7 — `createOrder` (cuarto módulo)
+
+Diff propuesto y aceptado:
+
+```diff
+diff --git a/src/shop/createOrder.js b/src/shop/createOrder.js
+index 0888fbc..de61082 100644
+--- a/src/shop/createOrder.js
++++ b/src/shop/createOrder.js
+@@ -1,16 +1,27 @@
+-// TODO (parte 4): la lógica del SERVIDOR al recibir un pedido (en el curso sería la vista de Django REST Framework).
+-//
+-//   payload  { customer, lines, payment, total? }   `total` es el que calculó el navegador: NO se usa
+-//   catalog  el catálogo del servidor
+-//
+-// 1. Valida el pedido COMPLETO con validateOrder. Si hay errores, lanza un Error("Pedido inválido") con una propiedad
+-//    `errors` (el arreglo de validateOrder): Object.assign(new Error("Pedido inválido"), { errors }).
+-// 2. Calcula subtotal, envío y total con orderTotal y el catálogo.
+-// 3. Devuelve el pedido creado: { id, status: "creado", customer, payment, lines, subtotal, shipping, total }
+-//    - id con la forma "PED-0001", "PED-0002"... (un contador del módulo)
+-//    - lines: [{ productId, name, qty, unitPrice }] con el nombre y el precio del CATÁLOGO (el precio de ese momento)
+-//
+-// Es una función async: devuelve una promesa. Pista: src/test/createOrder.test.js.
++import { orderTotal } from "./orderTotal.js";
++import { validateOrder } from "./validateOrder.js";
++
++let counter = 0;
++
+ export async function createOrder(payload, catalog) {
+-  return {};
++  const errors = validateOrder(payload, catalog);
++  if (errors.length > 0) {
++    throw Object.assign(new Error("Pedido inválido"), { errors });
++  }
++
++  const totals = orderTotal(payload.lines, catalog);
++  const lines = payload.lines.map((line) => {
++    const product = catalog.find((item) => item.id === line.productId);
++    return { productId: product.id, name: product.name, qty: line.qty, unitPrice: product.price };
++  });
++
++  counter += 1;
++  return {
++    id: `PED-${String(counter).padStart(4, "0")}`,
++    status: "creado",
++    customer: { ...payload.customer },
++    payment: { ...payload.payment },
++    lines,
++    ...totals,
++  };
+ }
+```
+
+Cambio y por qué: el servidor vuelve a validar con `validateOrder` y lanza `Error("Pedido inválido")` con `errors` si algo falla; luego recalcula con `orderTotal` y guarda en cada línea el **nombre y precio del catálogo**. El `total` y los `price` del navegador nunca se leen; el id sale de un contador del módulo.
+
+Comando y salida completa:
+
+```
+$ npm test -- createOrder
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team createOrder
+
+
+ RUN  v3.2.7 C:/Users/mijae/Music/LAB 14 DAE/dae-s14-tienda-revisada-por-pruebas
+
+ ✓ src/test/createOrder.test.js (12 tests) 7ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  16:12:46
+   Duration  1.33s (transform 31ms, setup 241ms, collect 35ms, tests 7ms, environment 677ms, prepare 95ms)
+```
+
+Compuerta de este turno: `verdict=rechazar`, `exit_code=1`, `passed=77`, `failed=21`. Los cuatro pedidos ahora dan `ok=true` (sin diferencia): `ok.json` y `precio-alterado.json` se crean con el total del catálogo; `email-malo.json` y `cantidad-mal.json` se rechazan. Quedan 21 fallos de pantalla/hook. Antes del turno: 67/98 pasaban.
+
+### Ejemplo de llamada sin pasar por la pantalla
+
+Alguien hace `POST` directo con `lines: [{ productId: 8, qty: 5, price: 1 }]`, `total: 1` y un correo inválido: `createOrder` responde con un rechazo `Error("Pedido inválido")` y `errors: [{ field: "email", code: "email" }, { field: "lines[0]", code: "stock" }]` (el producto 8 solo tiene 1 unidad). No se crea ningún pedido ni se cobra nada.
+
+Si en cambio manda `lines: [{ productId: 5, qty: 1, price: 1 }]` y `total: 1` con datos de cliente válidos, el pedido sí se crea, pero con `lines[0].unitPrice = 59900`, `subtotal = 59900`, `shipping = 0`, `total = 59900` (S/ 599.00), `status: "creado"` e `id: "PED-000n"`. Es decir: el intento de abaratar no cambia lo cobrado.
+
 <!-- APPEND_HERE -->
 
