@@ -4531,5 +4531,27 @@ Resumen del corredor: `Test Files 9 failed (9)`, `Tests 80 failed | 18 passed (9
 
 **Reglas de trabajo:** dinero en enteros (cÃ©ntimos); lo que decide el servidor se recalcula con el catÃ¡logo; un turno termina con las pruebas de su archivo en verde y el trabajo con la compuerta en 0.
 
+## PASO 2 — Lectura de `api.js`, `useCart.js` y `Checkout.jsx`
+
+Archivos leídos (sin modificar): `src/lib/api.js` (12 líneas), `src/lib/useCart.js` (43 líneas), `src/components/Checkout.jsx` (135 líneas). No hay comandos adicionales en este paso: es análisis de código.
+
+### (a) Qué simula `api.js` y por qué espera 400 ms
+
+`src/lib/api.js:9-12` define `placeOrder(payload)`: simula la vista del servidor que recibe el pedido por POST. Espera 400 ms con `await wait(400)` (`api.js:7,10`) y recién entonces llama a `createOrder(payload, PRODUCTS)` (`api.js:11`), pasando **el catálogo del servidor**, no los precios que vienen en el payload.
+
+Los 400 ms simulan la latencia de red para que el flujo asíncrono sea observable: mientras tanto el hook puede tener `submitting === true`, el botón «Pagar» muestra «Pagando...» y queda deshabilitado (`Checkout.jsx:127-129`). Es comodidad de interfaz y señal de que la decisión definitiva la toma el servidor después, no una validación de seguridad.
+
+### (b) Qué guarda cada línea y por qué el precio es «del cliente»
+
+`src/lib/useCart.js:27` crea cada línea como `{ productId, qty, price }`: además de la cantidad guarda el `productId` y el `price` del producto **en el momento en que se agregó**. `useCart.js:20-22` persiste todo el arreglo en `localStorage` bajo la clave `dae-s14-cart` (`useCart.js:6`), y `useCart.js:8-15` lo recupera al cargar.
+
+Ese `price` es «del cliente» porque lo escribió el navegador y vive en el navegador: puede quedar desactualizado si el catálogo cambia y puede ser alterado a mano (localStorage o una llamada directa a la API). Por eso `createOrder` y `orderTotal` deben ignorarlo y volver a buscar el precio en el catálogo (`api.js:3`).
+
+### (c) Por qué `useCheckout` recibe `createOrder` como argumento
+
+`Checkout.jsx:37` llama a `useCheckout({ lines, catalog, createOrder: placeOrder })`: se inyecta la función en vez de importarla dentro del hook. Así el hook no depende del transporte (espera de 400 ms, `fetch`, HTTP real) sino solo de un contrato: «dame una función que crea el pedido y devuelve una promesa».
+
+En producción se inyecta `placeOrder` (que envuelve a `createOrder`); en las pruebas se inyecta un espía (`vi.fn()` o una promesa controlada) para comprobar cuántas veces se llamó y con qué payload, sin red ni temporizadores reales. Mantiene además la frontera clara: la lógica del servidor vive en `src/shop/`, la pantalla solo dibuja.
+
 <!-- APPEND_HERE -->
 
