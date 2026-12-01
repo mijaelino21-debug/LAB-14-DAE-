@@ -6227,6 +6227,38 @@ Resumen por módulo con la frase que decide:
 - **createOrder.js**: suspende en la 1 y en la 3: confía en que el formulario validó y en los importes que mandó el navegador.
 - **useCheckout.js**: suspende en la 2 (líneas 18-21) y en la 4 (línea 51). Estos dos los detectan las pruebas, no el replay de pedidos.
 
+## PASO 14 — Arreglos de `src/ai/`, un fallo por turno
+
+Se etiquetó el estado original con `git tag ai-original` sobre el commit `76fe6d3`. Línea base: `npm run test:ai` → 71 pasan / 27 fallan; compuerta `--origen ai` → `verdict=rechazar`, `exit_code=1`.
+
+### Turno IA-1 — `src/ai/filterProducts.js`
+
+Pedido: arreglar los filtros que no se combinan.
+
+Diff propuesto:
+
+```diff
+diff --git a/src/ai/filterProducts.js b/src/ai/filterProducts.js
+index fbfc993..38bea29 100644
+--- a/src/ai/filterProducts.js
++++ b/src/ai/filterProducts.js
+@@ -4,7 +4,7 @@ export function filterProducts(products, { query = "", category = "all", maxPric
+     const byQuery = q === "" || p.name.toLowerCase().includes(q);
+     const byCategory = category === "all" || category === "" || p.category === category;
+     const byPrice = maxPrice === null || p.price <= maxPrice;
+-    const matchesFilters = q !== "" && category !== "all" ? byQuery || byCategory : byQuery && byCategory;
++    const matchesFilters = byQuery && byCategory;
+     return matchesFilters && byPrice;
+   });
+ }
+```
+
+Cambio y por qué: reemplazo el OR por AND para que un producto cumpla todos los filtros activos; la prueba con `mouse` + `Teclados` ahora da `[]`.
+
+Compuerta antes: `verdict=rechazar`, `exit=1`, 71 pasan / 27 fallan (línea base). Compuerta después: `verdict=rechazar`, `exit=1`, 72 pasan / 26 fallan. Pruebas: antes 71/98, después 72/98; `filterProducts.test.js` pasa.
+
+Pregunta de revisión aplicada: ninguna de las 4 (no es lógica de servidor, formulario, precio ni pago); la aceptación se apoya en `filterProducts.test.js:40`.
+
 <!-- APPEND_HERE -->
 
 
