@@ -4781,5 +4781,82 @@ exit=0
 
 Compuerta de este turno: `verdict=rechazar`, `exit_code=1`, `passed=57`, `failed=41`. Los cuatro pedidos siguen en `ok=false` porque `createOrder` todavía no llama a `validateOrder` ni calcula total: `ok.json` y `precio-alterado.json` dicen «estado undefined; debía ser "creado"»; `email-malo.json` y `cantidad-mal.json` dicen «lo creó (cobra undefined); debía rechazarlo». Antes del turno: 30/98 pasaban.
 
+## PASO 6 — `orderTotal` (tercer módulo)
+
+Diff propuesto y aceptado:
+
+```diff
+diff --git a/src/shop/orderTotal.js b/src/shop/orderTotal.js
+index fdb3b99..2d85c50 100644
+--- a/src/shop/orderTotal.js
++++ b/src/shop/orderTotal.js
+@@ -1,17 +1,13 @@
+-export const SHIPPING_COST = 1000; // S/ 10.00
+-export const FREE_SHIPPING_FROM = 20000; // envío gratis desde S/ 200.00, inclusive
++export const SHIPPING_COST = 1000;
++export const FREE_SHIPPING_FROM = 20000;
+ 
+-// TODO (parte 3): calcular el total de un pedido. Todo en ENTEROS (céntimos).
+-//
+-//   lines    [{ productId, qty, price? }]   `price` es lo que vio el navegador: NO se usa
+-//   catalog  [{ id, price, ... }]           el precio que vale es el del catálogo
+-//
+-//   subtotal = suma de (precio del catálogo x qty)
+-//   shipping = SHIPPING_COST, salvo que el subtotal sea 0 (nada que enviar) o llegue a FREE_SHIPPING_FROM (inclusive)
+-//   total    = subtotal + shipping
+-//
+-// Un productId que no está en el catálogo lanza un Error ("Producto desconocido: 42").
+-// Devuelve { subtotal, shipping, total }. Pista: src/test/orderTotal.test.js.
+ export function orderTotal(lines, catalog) {
+-  return { subtotal: 0, shipping: 0, total: 0 };
++  let subtotal = 0;
++  for (const line of lines ?? []) {
++    const product = catalog.find((item) => item.id === line.productId);
++    if (!product) throw new Error(`Producto desconocido: ${line.productId}`);
++    subtotal += product.price * line.qty;
++  }
++  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;
++  return { subtotal, shipping, total: subtotal + shipping };
+ }
+```
+
+Cambio y por qué: busco cada producto por `productId` en el catálogo y uso solo `product.price * qty`; ignoro `line.price` y cualquier `total` recibido. El envío es 0 si no hay líneas o si el subtotal llega a `FREE_SHIPPING_FROM` con `>=` (inclusive); si no, `SHIPPING_COST`. El mensaje del error se deja en español porque la prueba exige `/Producto desconocido: 42/`.
+
+Comandos y salida completa:
+
+```
+$ npm test -- orderTotal
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team orderTotal
+
+
+ RUN  v3.2.7 C:/Users/mijae/Music/LAB 14 DAE/dae-s14-tienda-revisada-por-pruebas
+
+ ✓ src/test/orderTotal.test.js (9 tests) 4ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  16:11:47
+   Duration  1.36s (transform 26ms, setup 237ms, collect 24ms, tests 4ms, environment 722ms, prepare 107ms)
+
+$ npm run validar -- pedidos/precio-alterado.json
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 validar
+> node scripts/validar-pedido.mjs pedidos/precio-alterado.json
+
+OK pedido válido: 1 línea(s), total S/ 599.00 (envío S/ 0.00)
+exit=0
+```
+
+Compuerta de este turno: `verdict=rechazar`, `exit_code=1`, `passed=67`, `failed=31`; los cuatro pedidos siguen en `ok=false` porque `createOrder` aún no crea el pedido. Antes del turno: 57/98 pasaban.
+
+### `pedidos/precio-alterado.json`
+
+El pedido manda `"price": 1` en su línea y `"total": 1` (un valor inventado por el navegador; 1 céntimo si se interpreta en la unidad del servidor). `orderTotal` calcula `subtotal = 59900` céntimos (el producto 5, Monitor 24 pulgadas, cuesta 59900 en el catálogo), `shipping = 0` (supera el umbral) y `total = 59900` céntimos = **S/ 599.00**, tal como muestra el validador. La diferencia existe porque el precio que vale es el del catálogo, no el que el navegador puso en `price` ni el `total` que mandó.
+
+### Por qué enteros en céntimos y no decimales
+
+En coma flotante IEEE-754, `0.1 + 0.2` da `0.30000000000000004`, así que `0.1 + 0.2 === 0.3` es falso. Con dinero eso se traduce en centavos fantasma y comparaciones de umbral incorrectas. Guardando todo como enteros (céntimos), `1000 + 2000 === 3000` siempre, y `subtotal >= 20000` es exacto inclusive en el límite.
+
 <!-- APPEND_HERE -->
 
