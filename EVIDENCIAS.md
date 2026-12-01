@@ -6287,6 +6287,52 @@ Pruebas: antes 72/98, después 74/98 (se arreglan `orderTotal.test.js` y el tota
 
 Pregunta de revisión aplicada: la **3** — «¿cada precio y total salen del catálogo, en enteros, con `>=` en el envío gratis?». Antes, línea 9 `line.price ?? product.price` suspendía; ahora la línea 9 es `product.price`.
 
+### Turno IA-3 — `src/ai/validateOrder.js`
+
+Pedido: que la validación del servidor incluya las líneas.
+
+Diff propuesto:
+
+```diff
+diff --git a/src/ai/validateOrder.js b/src/ai/validateOrder.js
+index b00a50d..d7212a2 100644
+--- a/src/ai/validateOrder.js
++++ b/src/ai/validateOrder.js
+@@ -20,6 +20,26 @@ export function validateOrder(order, catalog) {
+     errors.push({ field: "address", code: "direccion" });
+   }
+ 
++  const lines = Array.isArray(order?.lines) ? order.lines : [];
++  if (lines.length === 0) {
++    errors.push({ field: "lines", code: "vacio" });
++  } else {
++    lines.forEach((line, index) => {
++      const field = `lines[${index}]`;
++      const product = catalog.find((item) => item.id === line?.productId);
++      if (!product) {
++        errors.push({ field, code: "producto" });
++        return;
++      }
++      const qty = line?.qty;
++      if (!Number.isInteger(qty) || qty < 1) {
++        errors.push({ field, code: "cantidad" });
++        return;
++      }
++      if (qty > product.stock) errors.push({ field, code: "stock" });
++    });
++  }
++
+   if (!PAYMENT_METHODS.includes(order?.payment?.method)) {
+     errors.push({ field: "payment", code: "pago" });
+   }
+```
+
+Cambio y por qué: se validan líneas vacías, producto existente, cantidad entera y stock, con `field: lines[i]`; el CLI ahora rechaza `cantidad-mal.json` con código 1 en vez de reventar con código 2.
+
+Pruebas: antes 74/98, después 85/98 (se arreglan 10 de `validateOrder.test.js` y 1 del CLI). Compuerta antes: `verdict=rechazar`, `exit=1`, 74/24. Compuerta después: `verdict=rechazar`, `exit=1`, 85/13.
+
+Pregunta de revisión aplicada: la **1** — «¿el servidor vuelve a validar el pedido?». Antes la función terminaba en la línea 26 sin mirar `order.lines`; ahora el bloque insertado en las líneas 23-42 lo valida.
+
 <!-- APPEND_HERE -->
 
 
