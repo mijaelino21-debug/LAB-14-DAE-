@@ -5160,6 +5160,1043 @@ Compuerta: tus m├│dulos (origen team)
 
 Código de salida: `0`. Veredicto: **ACEPTAR**; 98 pruebas pasan, 0 fallan; 4 de 4 pedidos como se esperaba. Ninguna prueba ni pedido detiene la compuerta.
 
+## PASO 11 — Versión de la IA: `test:ai` y validador con `--origen ai`
+
+Comando y salida completa:
+
+```
+$ npm run test:ai
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test:ai
+> vitest run --mode ai
+
+
+ RUN  v3.2.7 C:/Users/mijae/Music/LAB 14 DAE/dae-s14-tienda-revisada-por-pruebas
+
+ ÔØ» src/test/cli.test.js (6 tests | 2 failed) 496ms
+   Ô£ô validar-pedido ┬À el validador de pedidos sin pantalla > un pedido correcto sale con c├│digo 0 y dice su total 80ms
+   Ô£ô validar-pedido ┬À el validador de pedidos sin pantalla > un pedido con el correo mal sale con c├│digo 1 y nombra el campo 82ms
+   ├ù validar-pedido ┬À el validador de pedidos sin pantalla > una cantidad sobre el stock y un producto inventado salen con c├│digo 1 91ms
+     ÔåÆ expected 2 to be 1 // Object.is equality
+   Ô£ô validar-pedido ┬À el validador de pedidos sin pantalla > --json imprime el resultado en JSON para que lo lea otro programa 81ms
+   ├ù validar-pedido ┬À el validador de pedidos sin pantalla > el total sale del cat├ílogo aunque el pedido traiga otro precio 86ms
+     ÔåÆ expected 1001 to be 59900 // Object.is equality
+   Ô£ô validar-pedido ┬À el validador de pedidos sin pantalla > un archivo que no existe sale con c├│digo 2 74ms
+ ÔØ» src/test/orderTotal.test.js (9 tests | 1 failed) 17ms
+   Ô£ô orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > las constantes son las del negocio 2ms
+   Ô£ô orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > subtotal = precio del cat├ílogo x cantidad, y suma el env├¡o 1ms
+   Ô£ô orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > suma varias l├¡neas 0ms
+   Ô£ô orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > el env├¡o es gratis justo en S/ 200.00 (el l├¡mite es inclusive) 0ms
+   Ô£ô orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > un c├®ntimo por debajo del l├¡mite todav├¡a paga env├¡o 0ms
+   Ô£ô orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > un carrito vac├¡o no paga env├¡o 0ms
+   ├ù orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > ignora el precio que manda el navegador 9ms
+     ÔåÆ expected { subtotal: 1, shipping: 1000, ÔÇª(1) } to deeply equal { subtotal: 59900, shipping: +0, ÔÇª(1) }
+   Ô£ô orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > un producto que no existe lanza un error 1ms
+   Ô£ô orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > todo es entero: no hay c├®ntimos torcidos 0ms
+ ÔØ» src/test/createOrder.test.js (12 tests | 7 failed) 25ms
+   Ô£ô createOrder ┬À lo que hace el servidor al recibir un pedido > devuelve una promesa 2ms
+   Ô£ô createOrder ┬À lo que hace el servidor al recibir un pedido > crea el pedido con id, estado y los datos del cliente 1ms
+   Ô£ô createOrder ┬À lo que hace el servidor al recibir un pedido > cada pedido recibe un id distinto 1ms
+   Ô£ô createOrder ┬À lo que hace el servidor al recibir un pedido > guarda el nombre y el precio del cat├ílogo en cada l├¡nea 0ms
+   ├ù createOrder ┬À lo que hace el servidor al recibir un pedido > calcula subtotal, env├¡o y total con el cat├ílogo 9ms
+     ÔåÆ expected [ undefined, +0, undefined ] to deeply equal [ 11800, 1000, 12800 ]
+   ├ù createOrder ┬À lo que hace el servidor al recibir un pedido > ignora el total que manda el navegador 1ms
+     ÔåÆ expected 1 to be 12800 // Object.is equality
+   ├ù createOrder ┬À lo que hace el servidor al recibir un pedido > ignora el precio que manda el navegador en la l├¡nea 1ms
+     ÔåÆ expected 1 to be 59900 // Object.is equality
+   ├ù createOrder ┬À lo que hace el servidor al recibir un pedido > rechaza un correo inv├ílido aunque el formulario no lo haya notado 4ms
+     ÔåÆ promise resolved "{ id: 'PED-0009', ÔÇª(7) }" instead of rejecting
+   ├ù createOrder ┬À lo que hace el servidor al recibir un pedido > el error trae la lista de errores de validaci├│n 1ms
+     ÔåÆ promise resolved "{ id: 'PED-0010', ÔÇª(7) }" instead of rejecting
+   ├ù createOrder ┬À lo que hace el servidor al recibir un pedido > rechaza una cantidad mayor que las existencias 1ms
+     ÔåÆ promise resolved "{ id: 'PED-0011', ÔÇª(7) }" instead of rejecting
+   ├ù createOrder ┬À lo que hace el servidor al recibir un pedido > rechaza un pedido vac├¡o y un producto inventado 1ms
+     ÔåÆ promise resolved "{ id: 'PED-0012', ÔÇª(7) }" instead of rejecting
+   Ô£ô createOrder ┬À lo que hace el servidor al recibir un pedido > no modifica el payload recibido 0ms
+ ÔØ» src/test/filterProducts.test.js (10 tests | 1 failed) 18ms
+   Ô£ô filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > sin filtros devuelve todos los productos en su orden 2ms
+   Ô£ô filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > busca en el nombre sin distinguir may├║sculas 1ms
+   Ô£ô filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > ignora los espacios al borde de la b├║squeda 0ms
+   Ô£ô filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > filtra por categor├¡a 0ms
+   Ô£ô filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > la categor├¡a 'all' no filtra 0ms
+   Ô£ô filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > el precio m├íximo es inclusive y est├í en c├®ntimos 0ms
+   ├ù filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > combina b├║squeda y categor├¡a: el producto debe cumplir las dos 10ms
+     ÔåÆ expected [ { id: 1, ÔÇª(5) }, ÔÇª(3) ] to deeply equal []
+   Ô£ô filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > combina los tres filtros 0ms
+   Ô£ô filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > sin coincidencias devuelve un arreglo vac├¡o 0ms
+   Ô£ô filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > no muta el arreglo original 0ms
+ ÔØ» src/test/validateOrder.test.js (25 tests | 10 failed) 26ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > un pedido correcto no tiene errores 2ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > el nombre necesita al menos 3 letras 1ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el correo ana 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el correo ana@ 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el correo ana@correo 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el correo ana torres@correo.com 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el correo @correo.com 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el tel├®fono 87654321 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el tel├®fono 187654321 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el tel├®fono 9876543210 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el tel├®fono 98765432a 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza el tel├®fono  0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > la direcci├│n necesita al menos 5 caracteres 0ms
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > un dato que no es texto cuenta como inv├ílido y no revienta 0ms
+   ├ù validateOrder ┬À el servidor valida el pedido completo > un pedido sin l├¡neas es inv├ílido 10ms
+     ÔåÆ expected [] to deeply equal [ { field: 'lines', code: 'vacio' } ]
+   ├ù validateOrder ┬À el servidor valida el pedido completo > un producto que no existe en el cat├ílogo es inv├ílido 2ms
+     ÔåÆ expected [] to deeply equal [ { field: 'lines[0]', ÔÇª(1) } ]
+   ├ù validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad 0 1ms
+     ÔåÆ expected [] to deeply equal [ { field: 'lines[0]', ÔÇª(1) } ]
+   ├ù validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad -2 1ms
+     ÔåÆ expected [] to deeply equal [ { field: 'lines[0]', ÔÇª(1) } ]
+   ├ù validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad 1.5 1ms
+     ÔåÆ expected [] to deeply equal [ { field: 'lines[0]', ÔÇª(1) } ]
+   ├ù validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad 2 1ms
+     ÔåÆ expected [] to deeply equal [ { field: 'lines[0]', ÔÇª(1) } ]
+   ├ù validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad null 1ms
+     ÔåÆ expected [] to deeply equal [ { field: 'lines[0]', ÔÇª(1) } ]
+   ├ù validateOrder ┬À el servidor valida el pedido completo > rechaza una cantidad mayor que las existencias 1ms
+     ÔåÆ expected [] to deeply equal [ Array(1) ]
+   ├ù validateOrder ┬À el servidor valida el pedido completo > indica en qu├® l├¡nea est├í el problema 1ms
+     ÔåÆ expected [] to deeply equal [ Array(1) ]
+   Ô£ô validateOrder ┬À el servidor valida el pedido completo > rechaza un medio de pago que no existe 0ms
+   ├ù validateOrder ┬À el servidor valida el pedido completo > devuelve todos los errores a la vez, en el orden del formulario 1ms
+     ÔåÆ expected [ 'name', 'email', 'phone', ÔÇª(2) ] to deeply equal [ 'name', 'email', 'phone', ÔÇª(3) ]
+ ÔØ» src/test/useCheckout.test.jsx (18 tests | 4 failed) 89ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > empieza en datos, con el formulario vac├¡o y sin errores 20ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > setField cambia un campo y deja los dem├ís 3ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > next con datos inv├ílidos no avanza y marca cada campo 3ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > next devuelve false si hay errores y true si avanza 3ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > con los datos bien, pasa a pago y borra los errores 3ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > en pago, un medio inexistente no avanza 3ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > de pago pasa al resumen 2ms
+   ├ù useCheckout ┬À los pasos y lo que se escribe en ellos > back conserva todo lo que la persona escribi├│ 15ms
+     ÔåÆ expected { Object (name, email, ...) } to match object { name: 'Ana Torres', ÔÇª(3) }
+(1 matching property omitted from actual)
+   ├ù useCheckout ┬À los pasos y lo que se escribe en ellos > al llegar al resumen, los datos del primer paso siguen ah├¡ 7ms
+     ÔåÆ expected { Object (name, email, ...) } to match object { name: 'Ana Torres', ÔÇª(3) }
+(1 matching property omitted from actual)
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > back desde datos se queda en datos 3ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > submit antes del resumen no llama al servidor 3ms
+   ├ù useCheckout ┬À los pasos y lo que se escribe en ellos > submit env├¡a al servidor lo escrito en todos los pasos 5ms
+     ÔåÆ expected "spy" to be called with arguments: [ ObjectContaining{ÔÇª} ]
+
+Received: 
+
+  1st spy call:
+
+@@ -1,12 +1,12 @@
+  [
+-   ObjectContaining {
++   {
+      "customer": {
+-       "address": "Av. Cayma 123, Arequipa",
+-       "email": "ana@example.com",
+-       "name": "Ana Torres",
+-       "phone": "987654321",
++       "address": "",
++       "email": "",
++       "name": "",
++       "phone": "",
+      },
+      "lines": [
+        {
+          "price": 5900,
+          "productId": 3,
+@@ -14,7 +14,8 @@
+        },
+      ],
+      "payment": {
+        "method": "card",
+      },
++     "total": 12800,
+    },
+  ]
+
+
+Number of calls: 1
+
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > submitting es true mientras el servidor responde y false al terminar 3ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > si el servidor responde, guarda el pedido y pasa a confirmado 2ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > si el servidor rechaza, guarda el error y se queda en el resumen 3ms
+   ├ù useCheckout ┬À los pasos y lo que se escribe en ellos > dos submit en el mismo instante env├¡an un solo pedido 3ms
+     ÔåÆ expected "spy" to be called 1 times, but got 2 times
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > despu├®s de un fallo se puede reintentar 3ms
+   Ô£ô useCheckout ┬À los pasos y lo que se escribe en ellos > reset vuelve al principio con el formulario vac├¡o 2ms
+ Ô£ô src/test/Catalog.test.jsx (7 tests) 942ms
+ Ô£ô src/test/App.test.jsx (4 tests) 2056ms
+   Ô£ô App ┬À la tienda de punta a punta > compra completa: el servidor crea el pedido y el carrito queda vac├¡o  1541ms
+ ÔØ» src/test/Checkout.test.jsx (7 tests | 2 failed) 6488ms
+   Ô£ô Checkout ┬À el recorrido de la persona > con el carrito vac├¡o avisa y no muestra el formulario 35ms
+   Ô£ô Checkout ┬À el recorrido de la persona > muestra los errores del paso y no avanza 212ms
+   ├ù Checkout ┬À el recorrido de la persona > Atr├ís conserva lo que se escribi├│ 1166ms
+     ÔåÆ expect(element).toHaveValue(Ana Torres)
+
+Expected the element to have value:
+  Ana Torres
+Received:
+
+   ├ù Checkout ┬À el recorrido de la persona > recorre los tres pasos, paga y muestra el pedido creado 1301ms
+     ÔåÆ Unable to find an element with the text: /Ana Torres/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Checkout"[39m
+    [36m>[39m
+      [36m<ol[39m
+        [33maria-label[39m=[32m"Pasos"[39m
+        [33mclass[39m=[32m"steps"[39m
+      [36m>[39m
+        [36m<li>[39m
+          [0m1. Datos[0m
+        [36m</li>[39m
+        [36m<li>[39m
+          [0m2. Pago[0m
+        [36m</li>[39m
+        [36m<li[39m
+          [33maria-current[39m=[32m"step"[39m
+        [36m>[39m
+          [0m3. Resumen[0m
+        [36m</li>[39m
+      [36m</ol>[39m
+      [36m<div>[39m
+        [36m<p>[39m
+          [36m<strong />[39m
+          [0m ┬À [0m
+          [0m ┬À [0m
+        [36m</p>[39m
+        [36m<p>[39m
+          [0mEnv├¡o a [0m
+          [0m ┬À Pago con [0m
+          [0mtarjeta[0m
+        [36m</p>[39m
+        [36m<p>[39m
+          [0mTotal provisional: [0m
+          [0mS/ 128.00[0m
+        [36m</p>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"row"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mAtr├ís[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"primary"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mPagar[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   Ô£ô Checkout ┬À el recorrido de la persona > mientras paga, el bot├│n queda deshabilitado  1253ms
+   Ô£ô Checkout ┬À el recorrido de la persona > un doble clic en Pagar env├¡a un solo pedido  1285ms
+   Ô£ô Checkout ┬À el recorrido de la persona > si el servidor rechaza el pedido, lo dice y deja reintentar  1233ms
+node.exe : 
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ» Failed Tests 27 ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»
+
+ FAIL  src/test/Checkout.test.jsx > Checkout ┬À el recorrido de la persona > Atr├ís conserva lo que se escribi├│
+Error: expect(element).toHaveValue(Ana Torres)
+
+Expected the element to have value:
+  Ana Torres
+Received:
+
+ ÔØ» src/test/Checkout.test.jsx:49:45
+     47|     await cont(user);
+     48|     await user.click(screen.getByRole("button", { name: "Atr├ís" }));
+     49|     expect(screen.getByLabelText("Nombre")).toHaveValue("Ana Torres");
+       |                                             ^
+     50|     expect(screen.getByLabelText("Correo")).toHaveValue("ana@example.cÔÇª
+     51|   });
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[1/27]ÔÄ»
+
+ FAIL  src/test/Checkout.test.jsx > Checkout ┬À el recorrido de la persona > recorre los tres pasos, paga y muestra el 
+pedido creado
+TestingLibraryElementError: Unable to find an element with the text: /Ana Torres/. This could be because the text is 
+broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher 
+more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Checkout"[39m
+    [36m>[39m
+      [36m<ol[39m
+        [33maria-label[39m=[32m"Pasos"[39m
+        [33mclass[39m=[32m"steps"[39m
+      [36m>[39m
+        [36m<li>[39m
+          [0m1. Datos[0m
+        [36m</li>[39m
+        [36m<li>[39m
+          [0m2. Pago[0m
+        [36m</li>[39m
+        [36m<li[39m
+          [33maria-current[39m=[32m"step"[39m
+        [36m>[39m
+          [0m3. Resumen[0m
+        [36m</li>[39m
+      [36m</ol>[39m
+      [36m<div>[39m
+        [36m<p>[39m
+          [36m<strong />[39m
+          [0m ┬À [0m
+          [0m ┬À [0m
+        [36m</p>[39m
+        [36m<p>[39m
+          [0mEnv├¡o a [0m
+          [0m ┬À Pago con [0m
+          [0mtarjeta[0m
+        [36m</p>[39m
+        [36m<p>[39m
+          [0mTotal provisional: [0m
+          [0mS/ 128.00[0m
+        [36m</p>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"row"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mAtr├ís[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"primary"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mPagar[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ÔØ» Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ÔØ» node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ÔØ» node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ÔØ» node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ÔØ» src/test/Checkout.test.jsx:60:19
+     58|     await user.selectOptions(screen.getByLabelText("Medio de pago"), "ÔÇª
+     59|     await cont(user);
+     60|     expect(screen.getByText(/Ana Torres/)).toBeInTheDocument();
+       |                   ^
+     61|     await user.click(screen.getByRole("button", { name: "Pagar" }));
+     62|     expect(await screen.findByText("Pedido PED-0007 creado")).toBeInThÔÇª
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[2/27]ÔÄ»
+
+ FAIL  src/test/cli.test.js > validar-pedido ┬À el validador de pedidos sin pantalla > una cantidad sobre el stock y 
+un producto inventado salen con c├│digo 1
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ÔØ» src/test/cli.test.js:36:20
+     34|   it("una cantidad sobre el stock y un producto inventado salen con c├│ÔÇª
+     35|     const r = run(["pedidos/cantidad-mal.json"]);
+     36|     expect(r.code).toBe(1);
+       |                    ^
+     37|     expect(r.stdout).toMatch(/lines\[0\].*stock/);
+     38|     expect(r.stdout).toMatch(/lines\[1\].*producto/);
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[3/27]ÔÄ»
+
+ FAIL  src/test/cli.test.js > validar-pedido ┬À el validador de pedidos sin pantalla > el total sale del cat├ílogo 
+aunque el pedido traiga otro precio
+AssertionError: expected 1001 to be 59900 // Object.is equality
+
+- Expected
++ Received
+
+- 59900
++ 1001
+
+ ÔØ» src/test/cli.test.js:52:31
+     50|     const data = JSON.parse(r.stdout);
+     51|     expect(data.valid).toBe(true);
+     52|     expect(data.totals.total).toBe(59900);
+       |                               ^
+     53|   });
+     54| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[4/27]ÔÄ»
+
+ FAIL  src/test/createOrder.test.js > createOrder ┬À lo que hace el servidor al recibir un pedido > calcula subtotal, 
+env├¡o y total con el cat├ílogo
+AssertionError: expected [ undefined, +0, undefined ] to deeply equal [ 11800, 1000, 12800 ]
+
+- Expected
++ Received
+
+  [
+-   11800,
+-   1000,
+-   12800,
++   undefined,
++   0,
++   undefined,
+  ]
+
+ ÔØ» src/test/createOrder.test.js:31:59
+     29|   it("calcula subtotal, env├¡o y total con el cat├ílogo", async () => {
+     30|     const order = await createOrder(makeOrder(), CATALOG);
+     31|     expect([order.subtotal, order.shipping, order.total]).toEqual([118ÔÇª
+       |                                                           ^
+     32|   });
+     33| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[5/27]ÔÄ»
+
+ FAIL  src/test/createOrder.test.js > createOrder ┬À lo que hace el servidor al recibir un pedido > ignora el total 
+que manda el navegador
+AssertionError: expected 1 to be 12800 // Object.is equality
+
+- Expected
++ Received
+
+- 12800
++ 1
+
+ ÔØ» src/test/createOrder.test.js:36:25
+     34|   it("ignora el total que manda el navegador", async () => {
+     35|     const order = await createOrder({ ...makeOrder(), total: 1 }, CATAÔÇª
+     36|     expect(order.total).toBe(12800);
+       |                         ^
+     37|   });
+     38| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[6/27]ÔÄ»
+
+ FAIL  src/test/createOrder.test.js > createOrder ┬À lo que hace el servidor al recibir un pedido > ignora el precio 
+que manda el navegador en la l├¡nea
+AssertionError: expected 1 to be 59900 // Object.is equality
+
+- Expected
++ Received
+
+- 59900
++ 1
+
+ ÔØ» src/test/createOrder.test.js:41:38
+     39|   it("ignora el precio que manda el navegador en la l├¡nea", async () =ÔÇª
+     40|     const order = await createOrder(makeOrder({ lines: [{ productId: 5ÔÇª
+     41|     expect(order.lines[0].unitPrice).toBe(59900);
+       |                                      ^
+     42|     expect(order.total).toBe(59900);
+     43|   });
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[7/27]ÔÄ»
+
+ FAIL  src/test/createOrder.test.js > createOrder ┬À lo que hace el servidor al recibir un pedido > rechaza un correo 
+inv├ílido aunque el formulario no lo haya notado
+AssertionError: promise resolved "{ id: 'PED-0009', ÔÇª(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "customer": {
++     "address": "Av. Cayma 123, Arequipa",
++     "email": "no-es-correo",
++     "name": "Ana Torres",
++     "phone": "987654321",
++   },
++   "id": "PED-0009",
++   "lines": [
++     {
++       "name": "Mouse inal├ímbrico M3",
++       "productId": 3,
++       "qty": 2,
++       "unitPrice": 5900,
++     },
++   ],
++   "payment": {
++     "method": "yape",
++   },
++   "shipping": 0,
++   "status": "creado",
++   "subtotal": undefined,
++   "total": undefined,
+  }
+
+ ÔØ» src/test/createOrder.test.js:47:44
+     45|   it("rechaza un correo inv├ílido aunque el formulario no lo haya notadÔÇª
+     46|     const bad = makeOrder({ customer: { ...CUSTOMER, email: "no-es-corÔÇª
+     47|     await expect(createOrder(bad, CATALOG)).rejects.toThrow("Pedido inÔÇª
+       |                                            ^
+     48|   });
+     49| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[8/27]ÔÄ»
+
+ FAIL  src/test/createOrder.test.js > createOrder ┬À lo que hace el servidor al recibir un pedido > el error trae la 
+lista de errores de validaci├│n
+AssertionError: promise resolved "{ id: 'PED-0010', ÔÇª(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "customer": {
++     "address": "Av. Cayma 123, Arequipa",
++     "email": "ana@example.com",
++     "name": "Ana Torres",
++     "phone": "123",
++   },
++   "id": "PED-0010",
++   "lines": [
++     {
++       "name": "Mouse inal├ímbrico M3",
++       "productId": 3,
++       "qty": 2,
++       "unitPrice": 5900,
++     },
++   ],
++   "payment": {
++     "method": "yape",
++   },
++   "shipping": 0,
++   "status": "creado",
++   "subtotal": undefined,
++   "total": undefined,
+  }
+
+ ÔØ» src/test/createOrder.test.js:52:44
+     50|   it("el error trae la lista de errores de validaci├│n", async () => {
+     51|     const bad = makeOrder({ customer: { ...CUSTOMER, phone: "123" } });
+     52|     await expect(createOrder(bad, CATALOG)).rejects.toMatchObject({ erÔÇª
+       |                                            ^
+     53|   });
+     54| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[9/27]ÔÄ»
+
+ FAIL  src/test/createOrder.test.js > createOrder ┬À lo que hace el servidor al recibir un pedido > rechaza una 
+cantidad mayor que las existencias
+AssertionError: promise resolved "{ id: 'PED-0011', ÔÇª(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "customer": {
++     "address": "Av. Cayma 123, Arequipa",
++     "email": "ana@example.com",
++     "name": "Ana Torres",
++     "phone": "987654321",
++   },
++   "id": "PED-0011",
++   "lines": [
++     {
++       "name": "Parlante port├ítil",
++       "productId": 8,
++       "qty": 5,
++       "unitPrice": 11000,
++     },
++   ],
++   "payment": {
++     "method": "yape",
++   },
++   "shipping": 0,
++   "status": "creado",
++   "subtotal": undefined,
++   "total": undefined,
+  }
+
+ ÔØ» src/test/createOrder.test.js:57:44
+     55|   it("rechaza una cantidad mayor que las existencias", async () => {
+     56|     const bad = makeOrder({ lines: [{ productId: 8, qty: 5, price: 110ÔÇª
+     57|     await expect(createOrder(bad, CATALOG)).rejects.toMatchObject({ erÔÇª
+       |                                            ^
+     58|   });
+     59| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[10/27]ÔÄ»
+
+ FAIL  src/test/createOrder.test.js > createOrder ┬À lo que hace el servidor al recibir un pedido > rechaza un pedido 
+vac├¡o y un producto inventado
+AssertionError: promise resolved "{ id: 'PED-0012', ÔÇª(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "customer": {
++     "address": "Av. Cayma 123, Arequipa",
++     "email": "ana@example.com",
++     "name": "Ana Torres",
++     "phone": "987654321",
++   },
++   "id": "PED-0012",
++   "lines": [],
++   "payment": {
++     "method": "yape",
++   },
++   "shipping": 0,
++   "status": "creado",
++   "subtotal": undefined,
++   "total": undefined,
+  }
+
+ ÔØ» src/test/createOrder.test.js:61:65
+     59| 
+     60|   it("rechaza un pedido vac├¡o y un producto inventado", async () => {
+     61|     await expect(createOrder(makeOrder({ lines: [] }), CATALOG)).rejecÔÇª
+       |                                                                 ^
+     62|     await expect(createOrder(makeOrder({ lines: [{ productId: 42, qty:ÔÇª
+     63|       "Pedido inv├ílido"
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[11/27]ÔÄ»
+
+ FAIL  src/test/filterProducts.test.js > filterProducts ┬À una b├║squeda, una categor├¡a y un precio m├íximo > combina 
+b├║squeda y categor├¡a: el producto debe cumplir las dos
+AssertionError: expected [ { id: 1, ÔÇª(5) }, ÔÇª(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "category": "Teclados",
++     "description": "Teclado mec├ínico de 87 teclas con interruptores lineales.",
++     "id": 1,
++     "name": "Teclado mec├ínico K87",
++     "price": 18900,
++     "stock": 12,
++   },
++   {
++     "category": "Teclados",
++     "description": "Formato de 60 por ciento, cable desmontable.",
++     "id": 2,
++     "name": "Teclado compacto K60",
++     "price": 12900,
++     "stock": 5,
++   },
++   {
++     "category": "Ratones",
++     "description": "Mouse inal├ímbrico de 1600 DPI y pila incluida.",
++     "id": 3,
++     "name": "Mouse inal├ímbrico M3",
++     "price": 5900,
++     "stock": 20,
++   },
++   {
++     "category": "Ratones",
++     "description": "Sensor ├│ptico de 16000 DPI y peso ajustable.",
++     "id": 4,
++     "name": "Mouse gamer G502",
++     "price": 10000,
++     "stock": 3,
++   },
++ ]
+
+ ÔØ» src/test/filterProducts.test.js:40:79
+     38|       "Mouse gamer G502",
+     39|     ]);
+     40|     expect(filterProducts(CATALOG, { query: "mouse", category: "TecladÔÇª
+       |                                                                               ^
+     41|   });
+     42| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[12/27]ÔÄ»
+
+ FAIL  src/test/orderTotal.test.js > orderTotal ┬À el total lo calcula el servidor con el cat├ílogo > ignora el precio 
+que manda el navegador
+AssertionError: expected { subtotal: 1, shipping: 1000, ÔÇª(1) } to deeply equal { subtotal: 59900, shipping: +0, 
+ÔÇª(1) }
+
+- Expected
++ Received
+
+  {
+-   "shipping": 0,
+-   "subtotal": 59900,
+-   "total": 59900,
++   "shipping": 1000,
++   "subtotal": 1,
++   "total": 1001,
+  }
+
+ ÔØ» src/test/orderTotal.test.js:40:71
+     38| 
+     39|   it("ignora el precio que manda el navegador", () => {
+     40|     expect(orderTotal([{ productId: 5, qty: 1, price: 1 }], CATALOG)).ÔÇª
+       |                                                                       ^
+     41|       subtotal: 59900,
+     42|       shipping: 0,
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[13/27]ÔÄ»
+
+ FAIL  src/test/useCheckout.test.jsx > useCheckout ┬À los pasos y lo que se escribe en ellos > back conserva todo lo 
+que la persona escribi├│
+AssertionError: expected { Object (name, email, ...) } to match object { name: 'Ana Torres', ÔÇª(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "address": "Av. Cayma 123, Arequipa",
+-   "email": "ana@example.com",
+-   "name": "Ana Torres",
+-   "phone": "987654321",
++   "address": "",
++   "email": "",
++   "name": "",
++   "phone": "",
+  }
+
+ ÔØ» src/test/useCheckout.test.jsx:95:33
+     93|     back(result);
+     94|     expect(result.current.step).toBe("datos");
+     95|     expect(result.current.form).toMatchObject(CUSTOMER);
+       |                                 ^
+     96|   });
+     97| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[14/27]ÔÄ»
+
+ FAIL  src/test/useCheckout.test.jsx > useCheckout ┬À los pasos y lo que se escribe en ellos > al llegar al resumen, 
+los datos del primer paso siguen ah├¡
+AssertionError: expected { Object (name, email, ...) } to match object { name: 'Ana Torres', ÔÇª(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "address": "Av. Cayma 123, Arequipa",
+-   "email": "ana@example.com",
+-   "name": "Ana Torres",
+-   "phone": "987654321",
++   "address": "",
++   "email": "",
++   "name": "",
++   "phone": "",
+  }
+
+ ÔØ» src/test/useCheckout.test.jsx:101:33
+     99|     const { result } = setup();
+    100|     toSummary(result);
+    101|     expect(result.current.form).toMatchObject(CUSTOMER);
+       |                                 ^
+    102|   });
+    103| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[15/27]ÔÄ»
+
+ FAIL  src/test/useCheckout.test.jsx > useCheckout ┬À los pasos y lo que se escribe en ellos > submit env├¡a al 
+servidor lo escrito en todos los pasos
+AssertionError: expected "spy" to be called with arguments: [ ObjectContaining{ÔÇª} ]
+
+Received: 
+
+  1st spy call:
+
+@@ -1,12 +1,12 @@
+  [
+-   ObjectContaining {
++   {
+      "customer": {
+-       "address": "Av. Cayma 123, Arequipa",
+-       "email": "ana@example.com",
+-       "name": "Ana Torres",
+-       "phone": "987654321",
++       "address": "",
++       "email": "",
++       "name": "",
++       "phone": "",
+      },
+      "lines": [
+        {
+          "price": 5900,
+          "productId": 3,
+@@ -14,7 +14,8 @@
+        },
+      ],
+      "payment": {
+        "method": "card",
+      },
++     "total": 12800,
+    },
+  ]
+
+
+Number of calls: 1
+
+ ÔØ» src/test/useCheckout.test.jsx:123:25
+    121|     await act(async () => void (await result.current.submit()));
+    122|     expect(createOrder).toHaveBeenCalledTimes(1);
+    123|     expect(createOrder).toHaveBeenCalledWith(
+       |                         ^
+    124|       expect.objectContaining({
+    125|         customer: CUSTOMER,
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[16/27]ÔÄ»
+
+ FAIL  src/test/useCheckout.test.jsx > useCheckout ┬À los pasos y lo que se escribe en ellos > dos submit en el mismo 
+instante env├¡an un solo pedido
+
+ Test Files  7 failed | 2 passed (9)
+      Tests  27 failed | 71 passed (98)
+AssertionError: expected "spy" to be called 1 times, but got 2 times
+ ÔØ» src/test/useCheckout.test.jsx:178:25
+    176|       await Promise.all([first, second]);
+    177|     });
+   Start at  16:15:29
+   Duration  8.77s (transform 230ms, setup 3.56s, collect 1.02s, tests 10.16s, environment 9.76s, prepare 1.42s)
+
+    178|     expect(createOrder).toHaveBeenCalledTimes(1);
+       |                         ^
+    179|   });
+    180| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[17/27]ÔÄ»
+
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > un pedido sin l├¡neas 
+es inv├ílido
+AssertionError: expected [] to deeply equal [ { field: 'lines', code: 'vacio' } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "code": "vacio",
+-     "field": "lines",
+-   },
+- ]
++ []
+
+ ÔØ» src/test/validateOrder.test.js:34:62
+     32| 
+     33|   it("un pedido sin l├¡neas es inv├ílido", () => {
+     34|     expect(validateOrder(makeOrder({ lines: [] }), CATALOG)).toEqual([ÔÇª
+       |                                                              ^
+     35|   });
+     36| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[18/27]ÔÄ»
+
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > un producto que no 
+existe en el cat├ílogo es inv├ílido
+AssertionError: expected [] to deeply equal [ { field: 'lines[0]', ÔÇª(1) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "code": "producto",
+-     "field": "lines[0]",
+-   },
+- ]
++ []
+
+ ÔØ» src/test/validateOrder.test.js:38:65
+     36| 
+     37|   it("un producto que no existe en el cat├ílogo es inv├ílido", () => {
+     38|     expect(validateOrder(withLine({ productId: 42 }), CATALOG)).toEquaÔÇª
+       |                                                                 ^
+     39|   });
+     40| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[19/27]ÔÄ»
+
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad 0
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad -2
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad 
+1.5
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad 2
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > rechaza la cantidad 
+null
+AssertionError: expected [] to deeply equal [ { field: 'lines[0]', ÔÇª(1) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "code": "cantidad",
+-     "field": "lines[0]",
+-   },
+- ]
++ []
+
+ ÔØ» src/test/validateOrder.test.js:42:55
+     40| 
+     41|   it.each([0, -2, 1.5, "2", null])("rechaza la cantidad %s", (qty) => {
+     42|     expect(validateOrder(withLine({ qty }), CATALOG)).toEqual([{ fieldÔÇª
+       |                                                       ^
+     43|   });
+     44| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[20/27]ÔÄ»
+
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > rechaza una cantidad 
+mayor que las existencias
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "code": "stock",
+-     "field": "lines[0]",
+-   },
+- ]
++ []
+
+ ÔØ» src/test/validateOrder.test.js:47:72
+     45|   it("rechaza una cantidad mayor que las existencias", () => {
+     46|     // El Parlante port├ítil (id 8) tiene 1 unidad.
+     47|     expect(validateOrder(withLine({ productId: 8, qty: 2 }), CATALOG))ÔÇª
+       |                                                                        ^
+     48|     expect(validateOrder(withLine({ productId: 8, qty: 1 }), CATALOG))ÔÇª
+     49|   });
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[21/27]ÔÄ»
+
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > indica en qu├® l├¡nea 
+est├í el problema
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "code": "stock",
+-     "field": "lines[1]",
+-   },
+- ]
++ []
+
+ ÔØ» src/test/validateOrder.test.js:58:43
+     56|       ],
+     57|     });
+     58|     expect(validateOrder(order, CATALOG)).toEqual([{ field: "lines[1]"ÔÇª
+       |                                           ^
+     59|   });
+     60| 
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[22/27]ÔÄ»
+
+ FAIL  src/test/validateOrder.test.js > validateOrder ┬À el servidor valida el pedido completo > devuelve todos los 
+errores a la vez, en el orden del formulario
+AssertionError: expected [ 'name', 'email', 'phone', ÔÇª(2) ] to deeply equal [ 'name', 'email', 'phone', ÔÇª(3) ]
+
+- Expected
++ Received
+
+  [
+    "name",
+    "email",
+    "phone",
+    "address",
+-   "lines",
+    "payment",
+  ]
+
+ ÔØ» src/test/validateOrder.test.js:74:63
+     72|       payment: { method: "cheque" },
+     73|     });
+     74|     expect(validateOrder(order, CATALOG).map((e) => e.field)).toEqual([
+       |                                                               ^
+     75|       "name",
+     76|       "email",
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[23/27]ÔÄ»
+```
+
+Código de salida: `1`. Resumen: `Test Files 7 failed | 2 passed (9)`, `Tests 27 failed | 71 passed (98)`.
+
+Pruebas que fallan, agrupadas por archivo:
+
+| Archivo | Fallos | Pruebas |
+| --- | ---: | --- |
+| `cli.test.js` | 2 | «una cantidad sobre el stock y un producto inventado salen con código 1» (da 2); «el total sale del catálogo aunque el pedido traiga otro precio» (da 1001 en vez de 59900) |
+| `orderTotal.test.js` | 1 | «ignora el precio que manda el navegador» (subtotal 1, envío 1000, total 1001) |
+| `createOrder.test.js` | 7 | subtotal/envío/total; ignora `total`; ignora `price`; rechaza correo inválido; error con lista de errores; rechaza cantidad sobre stock; rechaza pedido vacío/producto inventado |
+| `filterProducts.test.js` | 1 | «combina búsqueda y categoría: el producto debe cumplir las dos» (`mouse` + `Teclados` devuelve 4 productos) |
+| `validateOrder.test.js` | 10 | líneas vacías, producto inexistente, cantidades 0/-2/1.5/"2"/null, stock, línea con problema, todos los errores a la vez |
+| `useCheckout.test.jsx` | 4 | «back conserva…», «al llegar al resumen…», «submit envía…» (customer vacío), «dos submit en el mismo instante…» (2 llamadas) |
+| `Checkout.test.jsx` | 2 | «Atrás conserva lo que se escribió», «recorre los tres pasos, paga y muestra el pedido creado» |
+
+`Catalog.test.jsx` y `App.test.jsx` pasan.
+
+Comandos y salida completa:
+
+```
+$ npm run validar -- pedidos/cantidad-mal.json --origen ai
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 validar
+> node scripts/validar-pedido.mjs pedidos/cantidad-mal.json --origen ai
+
+node.exe : Error interno al calcular el total: Producto desconocido: 42
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error interno a...desconocido: 42:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+```
+
+Código de salida: `2`.
+
+```
+$ npm run validar -- pedidos/precio-alterado.json --origen ai --json
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 validar
+> node scripts/validar-pedido.mjs pedidos/precio-alterado.json --origen ai --json
+
+{
+  "valid": true,
+  "errors": [],
+  "totals": {
+    "subtotal": 1,
+    "shipping": 1000,
+    "total": 1001
+  }
+}
+```
+
+Código de salida: `0`.
+
+### Qué hace distinto la versión de la IA
+
+La versión de `src/ai/` valida solo datos del cliente (nombre, correo, teléfono, dirección, pago) y **olvida las líneas**; usa el `price` del navegador en `orderTotal`; `createOrder` confía en la validación previa y en el `total`/`price` recibidos; el formulario se reinicia al cambiar de paso; y el doble envío no está protegido en el hook. En cambio la versión de `src/shop/` revalida y recalcula con el catálogo.
+
+El primer validador (`cantidad-mal.json --origen ai`) sale con **código 2**, que significa error interno de la herramienta, no rechazo limpio: como la validación de la IA no detecta el producto inventado `lines[1].productId = 42`, `orderTotal` intenta calcular y lanza `Producto desconocido: 42`; el CLI lo reporta como fallo interno. El esperado habría sido código 1 con `lines[0]: stock` y `lines[1]: producto`. En el segundo, la IA acepta el pedido y cobra 1001 céntimos (S/ 10.01) en vez de 59900 (S/ 599.00).
+
 <!-- APPEND_HERE -->
+
 
 
