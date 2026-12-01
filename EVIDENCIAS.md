@@ -5094,5 +5094,18 @@ Compuerta de este turno: `verdict=aceptar`, `exit_code=0`, `passed=98`, `failed=
 
 En su lugar se usa `const inFlight = useRef(false)`: mutar `inFlight.current = true` es síncrono y ocurre antes del primer `await`, por lo que la segunda llamada ve `true` y retorna sin enviar. Se libera en `finally` para permitir reintentos después de un fallo.
 
+## PASO 9 — Lista para la verificación manual en el navegador (la hace la persona)
+
+No hay comandos en este paso: es la lista de cosas que debes probar y capturar a mano.
+
+1. **Catálogo:** buscar `MOUSE` en mayúsculas debe mostrar solo los dos ratones; escribir `  parlante  ` debe mostrar solo el parlante; elegir categoría `Audio` debe mostrar audífonos y parlante; poner precio máximo `75` (soles en la pantalla = 7500 céntimos) debe incluir el audífono de S/ 75.00. Captura: pantalla con los filtros aplicados.
+2. **Filtros combinados:** buscar `mouse` y elegir `Teclados` debe mostrar el aviso «Sin resultados»; buscar `mouse` + `Ratones` + precio máximo `60` debe dejar solo `Mouse inalámbrico M3`. Captura: ambas pantallas.
+3. **Carrito:** agregar 2 x Mouse inalámbrico M3 debe mostrar subtotal S/ 118.00, envío S/ 10.00 y total provisional S/ 128.00; agregar para pasar de S/ 200.00 debe mostrar «Gratis» en envío. Captura: ambos estados del panel.
+4. **Pasos del checkout:** escribir nombre, correo, teléfono y dirección; dar «Continuar»; dar «Atrás»; comprobar que todo lo escrito sigue ahí. Repetir hasta «Resumen» y comprobar que los datos del paso 1 siguen visibles. Captura: pantalla de resumen con los datos.
+5. **Errores por paso:** dejar el correo como `ana` y dar «Continuar» debe mostrar «El correo no es válido.» y no avanzar; en pago elegir un medio inexistente no debe avanzar. Captura: mensajes `role="alert"`.
+6. **Pago:** en resumen, dar «Pagar» y comprobar que el botón dice «Pagando...» y queda deshabilitado durante ~400 ms; al terminar debe aparecer «Pedido PED-000n creado» con el total cobrado y el carrito vacío. Captura: botón deshabilitado y confirmación.
+7. **Doble clic:** dar dos clics rápidos en «Pagar» y comprobar que se crea un solo pedido (un solo id, una sola confirmación). Captura: red/devtools con una sola llamada, o la confirmación única.
+8. **Servidor desconfiado:** desde la consola, llamar a la API simulada con `price: 1` y `total: 1` (o con una cantidad mayor al stock) y comprobar que el pedido creado cobra el precio del catálogo o es rechazado con `Pedido inválido`. Captura: consola con el payload y la respuesta.
+
 <!-- APPEND_HERE -->
 
