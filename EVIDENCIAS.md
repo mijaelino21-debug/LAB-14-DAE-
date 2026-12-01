@@ -4610,5 +4610,39 @@ Compuerta de este turno (`npm run compuerta -- --json`, campos que pide AGENTS.m
 
 Los dos únicos productos cuyo nombre contiene «mouse» son justamente los dos de la categoría «Ratones» (`Mouse inalámbrico M3` y `Mouse gamer G502`). Una implementación que ignorara la categoría, o que combinara con OR en vez de AND, daría exactamente el mismo resultado que la correcta: la prueba no puede distinguirlas. El par que sí discrimina es `query: "mouse"` con `category: "Teclados"`: debe devolver `[]`, porque ningún teclado se llama «mouse». Si el código usara OR, devolvería los ratones; si ignorara la categoría, también. La prueba `filterProducts.test.js:40` comprueba ese caso.
 
+## PASO 4 — Validador de pedidos antes de `validateOrder`
+
+Comando y salida completa:
+
+```
+$ npm run validar -- pedidos/ok.json
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 validar
+> node scripts/validar-pedido.mjs pedidos/ok.json
+
+OK pedido válido: 1 línea(s), total S/ 0.00 (envío S/ 0.00)
+exit=0
+```
+
+```
+$ npm run validar -- pedidos/email-malo.json
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 validar
+> node scripts/validar-pedido.mjs pedidos/email-malo.json
+
+OK pedido válido: 1 línea(s), total S/ 0.00 (envío S/ 0.00)
+exit=0
+```
+
+### Códigos de salida
+
+- **0** = pedido válido; el validador lo acepta e imprime el total calculado (hoy en S/ 0.00 porque `orderTotal` todavía es un esqueleto).
+- **1** = pedido inválido: hay errores de validación y el validador nombra campo y código (`src/test/cli.test.js` lo exige para el correo malo y para stock/producto inventado).
+- **2** = error de entrada/salida o uso: el archivo no existe o no se puede leer/parsear (`src/test/cli.test.js`: «un archivo que no existe sale con código 2»).
+
+`echo $?` en PowerShell se tradujo a `echo $LASTEXITCODE` para leer el código del proceso node; ambos comandos dieron `exit=0`.
+
+### Por qué `email-malo.json` todavía se da por bueno
+
+Aún no existe una `validateOrder` real: el esqueleto devuelve siempre `[]` (sin errores) y `createOrder` resuelve `{}` sin validar ni recalcular. El validador de línea de comandos se apoya en esos módulos, así que cualquier pedido pasa. No es una decisión de negocio: es simplemente que la validación del servidor todavía no está escrita.
+
 <!-- APPEND_HERE -->
 
