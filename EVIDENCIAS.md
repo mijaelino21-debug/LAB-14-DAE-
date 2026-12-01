@@ -4644,5 +4644,142 @@ exit=0
 
 Aún no existe una `validateOrder` real: el esqueleto devuelve siempre `[]` (sin errores) y `createOrder` resuelve `{}` sin validar ni recalcular. El validador de línea de comandos se apoya en esos módulos, así que cualquier pedido pasa. No es una decisión de negocio: es simplemente que la validación del servidor todavía no está escrita.
 
+## PASO 5 — `validateOrder` (segundo módulo)
+
+Diff propuesto y aceptado:
+
+```diff
+diff --git a/src/shop/validateOrder.js b/src/shop/validateOrder.js
+index 8ecadfd..64cb538 100644
+--- a/src/shop/validateOrder.js
++++ b/src/shop/validateOrder.js
+@@ -1,22 +1,49 @@
+ export const PAYMENT_METHODS = ["card", "yape"];
+ 
+-// TODO (parte 2): validar un pedido COMPLETO y devolver TODOS los errores, cada uno como { field, code }.
+-// Es la validación del SERVIDOR: el formulario puede repetirla para ayudar, pero esta es la que cuenta.
+-//
+-//   order = { customer: { name, email, phone, address }, lines: [{ productId, qty, price }], payment: { method } }
+-//
+-//   field "name"        code "nombre"     el nombre, recortado, tiene al menos 3 letras
+-//   field "email"       code "email"      forma usuario@dominio.ext, sin espacios
+-//   field "phone"       code "telefono"   9 dígitos y empieza con 9
+-//   field "address"     code "direccion"  al menos 5 caracteres
+-//   field "lines"       code "vacio"      el pedido tiene al menos una línea
+-//   field "lines[i]"    code "producto"   el producto existe en el catálogo
+-//                       code "cantidad"   qty es un ENTERO mayor o igual que 1
+-//                       code "stock"      qty no pasa de las existencias del producto
+-//   field "payment"     code "pago"       el medio es uno de PAYMENT_METHODS
+-//
+-// Un pedido sin errores devuelve []. Un dato que no es texto (null, número) cuenta como inválido, no revienta.
+-// Pista: las pruebas están en src/test/validateOrder.test.js.
+ export function validateOrder(order, catalog) {
+-  return [];
++  const errors = [];
++  const customer = order?.customer ?? {};
++  const lines = Array.isArray(order?.lines) ? order.lines : [];
++
++  const name = customer.name;
++  if (typeof name !== "string" || name.trim().length < 3) errors.push({ field: "name", code: "nombre" });
++
++  const email = customer.email;
++  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
++    errors.push({ field: "email", code: "email" });
++  }
++
++  const phone = customer.phone;
++  if (typeof phone !== "string" || !/^9\d{8}$/.test(phone)) {
++    errors.push({ field: "phone", code: "telefono" });
++  }
++
++  const address = customer.address;
++  if (typeof address !== "string" || address.trim().length < 5) {
++    errors.push({ field: "address", code: "direccion" });
++  }
++
++  if (lines.length === 0) {
++    errors.push({ field: "lines", code: "vacio" });
++  } else {
++    lines.forEach((line, index) => {
++      const field = `lines[${index}]`;
++      const product = catalog.find((item) => item.id === line?.productId);
++      if (!product) {
++        errors.push({ field, code: "producto" });
++        return;
++      }
++      const qty = line?.qty;
++      if (!Number.isInteger(qty) || qty < 1) {
++        errors.push({ field, code: "cantidad" });
++        return;
++      }
++      if (qty > product.stock) errors.push({ field, code: "stock" });
++    });
++  }
++
++  const method = order?.payment?.method;
++  if (!PAYMENT_METHODS.includes(method)) errors.push({ field: "payment", code: "pago" });
++
++  return errors;
+ }
+```
+
+Cambio y por qué: recorro el pedido en el orden del formulario (nombre, correo, teléfono, dirección, líneas, pago) y acumulo **todos** los errores como `{ field, code }`; cada línea se identifica con `lines[i]`. Los datos que no son texto se tratan como inválidos con `typeof`, así que no revientan.
+
+Comando y salida completa:
+
+```
+$ npm test -- validateOrder
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team validateOrder
+
+
+ RUN  v3.2.7 C:/Users/mijae/Music/LAB 14 DAE/dae-s14-tienda-revisada-por-pruebas
+
+ ✓ src/test/validateOrder.test.js (25 tests) 5ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  16:10:35
+   Duration  1.33s (transform 28ms, setup 226ms, collect 28ms, tests 5ms, environment 681ms, prepare 125ms)
+```
+
+Comandos y salida completa de los cuatro pedidos:
+
+```
+$ npm run validar -- pedidos/ok.json
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 validar
+> node scripts/validar-pedido.mjs pedidos/ok.json
+
+OK pedido válido: 1 línea(s), total S/ 0.00 (envío S/ 0.00)
+exit=0
+
+$ npm run validar -- pedidos/email-malo.json
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 validar
+> node scripts/validar-pedido.mjs pedidos/email-malo.json
+
+ERROR pedido inválido: 1 problema(s)
+  - email: email
+exit=1
+
+$ npm run validar -- pedidos/cantidad-mal.json
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 validar
+> node scripts/validar-pedido.mjs pedidos/cantidad-mal.json
+
+ERROR pedido inválido: 2 problema(s)
+  - lines[0]: stock
+  - lines[1]: producto
+exit=1
+
+$ npm run validar -- pedidos/precio-alterado.json
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 validar
+> node scripts/validar-pedido.mjs pedidos/precio-alterado.json
+
+OK pedido válido: 1 línea(s), total S/ 0.00 (envío S/ 0.00)
+exit=0
+```
+
+Compuerta de este turno: `verdict=rechazar`, `exit_code=1`, `passed=57`, `failed=41`. Los cuatro pedidos siguen en `ok=false` porque `createOrder` todavía no llama a `validateOrder` ni calcula total: `ok.json` y `precio-alterado.json` dicen «estado undefined; debía ser "creado"»; `email-malo.json` y `cantidad-mal.json` dicen «lo creó (cobra undefined); debía rechazarlo». Antes del turno: 30/98 pasaban.
+
 <!-- APPEND_HERE -->
 
