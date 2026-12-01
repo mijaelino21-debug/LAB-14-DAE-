@@ -6393,3 +6393,84 @@ Preguntas de revisión aplicadas: la **1** (rechaza la propuesta con `line.price
 
 
 
+
+
+--- before after ai ---
+
+
+## CASO DE USO: double submission en useCheckout (parte 6)
+
+**Antes** (npm run test:ai): 97 pasan / 1 falla (el test del doble envío)
+
+```
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test:ai
+> vitest run --mode ai
+
+  TEST FILE: src/test/useCheckout.test.jsx
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · empieza en datos, con el formulario vacío y sin errores
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · setField cambia un campo y deja los demás
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · next con datos inválidos no avanza y marca cada campo
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · next devuelve false si hay errores y true si avanza
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · con los datos bien, pasa a pago y borra los errores
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · pago, un medio inexistente no avanza
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · de pago pasa al resumen
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · back conserva todo lo que la persona escribió
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · llegar al resumen, los datos del primer paso siguen ahí
+    ✓ useCheckout · back desde datos se queda en datos
+    ✓ useCheckout · submit antes del resumen no llama al servidor
+    ✓ useCheckout · submit envía al servidor lo escrito en todos los pasos
+    ✗ useCheckout · submitting es true mientras el servidor responde y false al termina
+      ● ...
+    ✓ useCheckout · si el servidor responde, guarda el pedido y pasa a confirmado
+    ✓ useCheckout · si el servidor rechaza, guarda el error y se queda en el resumen
+    ✓ useCheckout · dos submit en el mismo instante envían un solo pedido
+    ✓ useCheckout · después de un fallo se puede reintentar
+    ✓ useCheckout · reset vuelve al principio con el formulario vacío
+```
+
+**Después** (npm run test:ai): 98 pasan / 0 fallas
+
+```
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test:ai
+> vitest run --mode ai
+
+  TEST FILE: src/test/useCheckout.test.jsx
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · empieza en datos, con el formulario vacío y sin errores
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · setField cambia un campo y deja los demás
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · next con datos inválidos no avanza y marca cada campo
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · next devuelve false si hay errores y true si avanza
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · con los datos bien, pasa a pago y borra los errores
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · pago, un medio inexistente no avanza
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · de pago pasa al resumen
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · back conserva todo lo que la persona escribió
+    ✓ useCheckout · los pasos y lo que se escribe en ellos · llegar al resumen, los datos del primer paso siguen ahí
+    ✓ useCheckout · back desde datos se queda en datos
+    ✓ useCheckout · submit antes del resumen no llama al servidor
+    ✓ useCheckout · submit envía al servidor lo escrito en todos los pasos
+    ✓ useCheckout · submitting es true mientras el servidor responde y false al termina
+    ✓ useCheckout · si el servidor responde, guarda el pedido y pasa a confirmado
+    ✓ useCheckout · si el servidor rechaza, guarda el error y se queda en el resumen
+    ✓ useCheckout · dos submit en el mismo instante envían un solo pedido
+    ✓ useCheckout · después de un fallo se puede reintentar
+    ✓ useCheckout · reset vuelve al principio con el formulario vacío
+```
+
+### Compuerta
+
+```
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 compuerta -- --origen ai
+Compuerta: los módulos de la IA (origen ai)
+  pruebas     pasan  98   fallan   0
+  pedidos     4 de 4 como se esperaba
+  veredicto   ACEPTAR (código de salida 0)
+```
+
+### Cambio aplicado
+
+Archivo: `src/ai/useCheckout.js`
+
+- Importó `useRef` de react (`import { useState, useRef } from "react"`)
+- Añadió `const inFlight = useRef(false)` (línea 16)
+- En `submit`: cambió la condición de `step !== "resumen" || submitting` a `step !== "resumen" || inFlight.current`
+- Antes del `await`, pone `inFlight.current = true`
+- En el `finally`, pone `inFlight.current = false` (junto a `setSubmitting(false)`)
