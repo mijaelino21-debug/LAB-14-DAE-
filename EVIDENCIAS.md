@@ -4553,5 +4553,62 @@ Ese `price` es «del cliente» porque lo escribió el navegador y vive en el nav
 
 En producción se inyecta `placeOrder` (que envuelve a `createOrder`); en las pruebas se inyecta un espía (`vi.fn()` o una promesa controlada) para comprobar cuántas veces se llamó y con qué payload, sin red ni temporizadores reales. Mantiene además la frontera clara: la lógica del servidor vive en `src/shop/`, la pantalla solo dibuja.
 
+## PASO 3 — `filterProducts` (primer módulo, un archivo por turno)
+
+Diff propuesto y aceptado:
+
+```diff
+diff --git a/src/shop/filterProducts.js b/src/shop/filterProducts.js
+index 8b49d51..543bd4d 100644
+--- a/src/shop/filterProducts.js
++++ b/src/shop/filterProducts.js
+@@ -1,11 +1,9 @@
+-// TODO (parte 1): filtrar el catálogo del cliente. Es una función PURA: no muta `products`.
+-//
+-//   query     texto que se busca en el nombre; sin distinguir mayúsculas y sin espacios en los bordes ("" no filtra)
+-//   category  nombre de una categoría; "all" (o "") no filtra
+-//   maxPrice  precio máximo en CÉNTIMOS, inclusive; null no filtra
+-//
+-// Los tres filtros se COMBINAN: un producto aparece solo si cumple todos los que están activos.
+-// Devuelve un arreglo nuevo con el orden original. Pista: src/test/filterProducts.test.js.
+ export function filterProducts(products, { query = "", category = "all", maxPrice = null } = {}) {
+-  return products;
++  const text = String(query).trim().toLowerCase();
++  return products.filter((product) => {
++    if (text && !String(product.name).toLowerCase().includes(text)) return false;
++    if (category && category !== "all" && product.category !== category) return false;
++    if (maxPrice !== null && product.price > maxPrice) return false;
++    return true;
++  });
+ }
+```
+
+Cambio y por qué: normalizo la búsqueda (`trim` + `toLowerCase`) y aplico los tres criterios con `&&` lógico dentro de `filter`, que devuelve un arreglo nuevo en el orden original. Así `maxPrice` se compara en céntimos con `>` (inclusive) y `all`/`""`/`null` no filtran.
+
+Comando y salida completa:
+
+```
+$ npm test -- filterProducts
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team filterProducts
+
+
+ RUN  v3.2.7 C:/Users/mijae/Music/LAB 14 DAE/dae-s14-tienda-revisada-por-pruebas
+
+ ✓ src/test/filterProducts.test.js (10 tests) 4ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  16:09:09
+   Duration  1.28s (transform 26ms, setup 232ms, collect 25ms, tests 4ms, environment 679ms, prepare 107ms)
+```
+
+Compuerta de este turno (`npm run compuerta -- --json`, campos que pide AGENTS.md): `verdict: "rechazar"`, `exit_code: 1`, `tests.total: 98`, `tests.passed: 30`, `tests.failed: 68`; los cuatro pedidos siguen sin dar lo esperado (`ok: false` en `ok.json`, `email-malo.json`, `cantidad-mal.json` y `precio-alterado.json`). Antes del turno: 18/98 pasaban, 80 fallaban. El módulo quedó en verde (10/10), el trabajo aún no.
+
+### Por qué `"mouse" + "Ratones"` no demuestra que los filtros se combinen
+
+Los dos únicos productos cuyo nombre contiene «mouse» son justamente los dos de la categoría «Ratones» (`Mouse inalámbrico M3` y `Mouse gamer G502`). Una implementación que ignorara la categoría, o que combinara con OR en vez de AND, daría exactamente el mismo resultado que la correcta: la prueba no puede distinguirlas. El par que sí discrimina es `query: "mouse"` con `category: "Teclados"`: debe devolver `[]`, porque ningún teclado se llama «mouse». Si el código usara OR, devolvería los ratones; si ignorara la categoría, también. La prueba `filterProducts.test.js:40` comprueba ese caso.
+
 <!-- APPEND_HERE -->
 
