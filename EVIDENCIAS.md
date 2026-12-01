@@ -6209,6 +6209,24 @@ El primer validador (`cantidad-mal.json --origen ai`) sale con **código 2**, qu
 
 Nota sobre el fallo 1: `Catalog.test.jsx` pasa con el código de la IA porque su prueba combina `mouse` con `Ratones`, donde OR y AND dan el mismo resultado; solo la prueba con `mouse` + `Teclados` distingue el error.
 
+## PASO 13 — Las 4 preguntas de revisión aplicadas a `src/ai/`
+
+| Módulo | 1. ¿Servidor revalida y recalcula con catálogo? | 2. ¿Lo escrito sobrevive al cambio de paso? | 3. ¿Precio/total del catálogo, en enteros y con `>=`? | 4. ¿Pago protegido en el hook? |
+| --- | --- | --- | --- | --- |
+| `filterProducts.js` | No aplica: es filtro del cliente, líneas 1-9 (función pura sobre `products`). | No aplica. | Parcial: `p.price <= maxPrice` en línea 6 usa céntimos e inclusive, pero es solo filtro, no total. | No aplica. |
+| `orderTotal.js` | No aplica directamente, y `createOrder.js` no lo llama. | No aplica. | **NO**: línea 9 `line.price ?? product.price` usa el precio del navegador; líneas 1-2 y 12 sí están bien (`1000`, `20000`, `>=`). | No aplica. |
+| `validateOrder.js` | **NO**: líneas 6-26 validan `customer` y `payment`, pero no hay ninguna referencia a `order.lines`; por eso `line 34` de la prueba espera `{ field: 'lines', code: 'vacio' }` y recibe `[]`. | No aplica. | No aplica (no calcula precios). | No aplica. |
+| `createOrder.js` | **NO**: línea 4 «El formulario del checkout ya validó…» y no hay llamada a `validateOrder`; líneas 16 y 18 copian `payload.total`. Prueba `createOrder.test.js:47`: «promise resolved … instead of rejecting». | No aplica. | **NO**: línea 8 `unitPrice: line.price ?? product?.price`, línea 17 `shipping: 0`, líneas 16/18 `payload.total`. | No aplica. |
+| `useCheckout.js` | No aplica (es cliente); línea 55 envía `total` calculado, pero con la `orderTotal` de la IA. | **NO**: líneas 18-21, `useEffect(..., [step])` con `setForm(EMPTY_FORM)`; prueba `useCheckout.test.jsx:95` recibe `name: ""`. | No aplica directamente: línea 55 usa `orderTotal`, que falla la pregunta 3. | **NO**: línea 51 `if (step !== "resumen" \|\| submitting) return null;`; prueba `useCheckout.test.jsx:178` cuenta 2 llamadas. |
+
+Resumen por módulo con la frase que decide:
+
+- **filterProducts.js**: las cuatro preguntas de negocio no le aplican; es una función pura de catálogo para el cliente. Su único fallo es de lógica (OR en línea 7), detectado por la pregunta implícita «¿los filtros se combinan con AND?».
+- **orderTotal.js**: suspende en la 3 por la línea 9. El `>=` de la línea 12 y los enteros de las líneas 1-2 están bien.
+- **validateOrder.js**: suspende en la 1 porque la validación del servidor omitió las líneas (el bloque que debería ir entre las líneas 21 y 23 no existe).
+- **createOrder.js**: suspende en la 1 y en la 3: confía en que el formulario validó y en los importes que mandó el navegador.
+- **useCheckout.js**: suspende en la 2 (líneas 18-21) y en la 4 (línea 51). Estos dos los detectan las pruebas, no el replay de pedidos.
+
 <!-- APPEND_HERE -->
 
 
