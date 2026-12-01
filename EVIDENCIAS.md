@@ -5107,5 +5107,59 @@ No hay comandos en este paso: es la lista de cosas que debes probar y capturar a
 7. **Doble clic:** dar dos clics rápidos en «Pagar» y comprobar que se crea un solo pedido (un solo id, una sola confirmación). Captura: red/devtools con una sola llamada, o la confirmación única.
 8. **Servidor desconfiado:** desde la consola, llamar a la API simulada con `price: 1` y `total: 1` (o con una cantidad mayor al stock) y comprobar que el pedido creado cobra el precio del catálogo o es rechazado con `Pedido inválido`. Captura: consola con el payload y la respuesta.
 
+## PASO 10 — Pruebas completas y compuerta (origen `team`)
+
+Comando y salida completa:
+
+```
+$ npm test
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team
+
+
+ RUN  v3.2.7 C:/Users/mijae/Music/LAB 14 DAE/dae-s14-tienda-revisada-por-pruebas
+
+ Ô£ô src/test/cli.test.js (6 tests) 464ms
+ Ô£ô src/test/filterProducts.test.js (10 tests) 7ms
+ Ô£ô src/test/createOrder.test.js (12 tests) 11ms
+ Ô£ô src/test/validateOrder.test.js (25 tests) 7ms
+ Ô£ô src/test/orderTotal.test.js (9 tests) 8ms
+ Ô£ô src/test/useCheckout.test.jsx (18 tests) 66ms
+ Ô£ô src/test/Catalog.test.jsx (7 tests) 918ms
+ Ô£ô src/test/App.test.jsx (4 tests) 1986ms
+   Ô£ô App ┬À la tienda de punta a punta > compra completa: el servidor crea el pedido y el carrito queda vac├¡o  1502ms
+ Ô£ô src/test/Checkout.test.jsx (7 tests) 6507ms
+   Ô£ô Checkout ┬À el recorrido de la persona > Atr├ís conserva lo que se escribi├│  1140ms
+   Ô£ô Checkout ┬À el recorrido de la persona > recorre los tres pasos, paga y muestra el pedido creado  1348ms
+   Ô£ô Checkout ┬À el recorrido de la persona > mientras paga, el bot├│n queda deshabilitado  1282ms
+   Ô£ô Checkout ┬À el recorrido de la persona > un doble clic en Pagar env├¡a un solo pedido  1260ms
+   Ô£ô Checkout ┬À el recorrido de la persona > si el servidor rechaza el pedido, lo dice y deja reintentar  1229ms
+
+ Test Files  9 passed (9)
+      Tests  98 passed (98)
+   Start at  16:14:47
+   Duration  8.75s (transform 246ms, setup 3.46s, collect 991ms, tests 9.97s, environment 9.67s, prepare 1.46s)
+```
+
+Código de salida: `0`.
+
+Comando y salida completa:
+
+```
+$ npm run compuerta
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 compuerta
+> node scripts/compuerta.mjs
+
+Compuerta: tus m├│dulos (origen team)
+  pruebas     pasan  98   fallan   0
+  pedidos     4 de 4 como se esperaba
+  veredicto   ACEPTAR (c├│digo de salida 0)
+```
+
+Código de salida: `0`. Veredicto: **ACEPTAR**; 98 pruebas pasan, 0 fallan; 4 de 4 pedidos como se esperaba. Ninguna prueba ni pedido detiene la compuerta.
+
 <!-- APPEND_HERE -->
+
 
